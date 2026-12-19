@@ -189,10 +189,46 @@
 
   // ── Rendering: welcome screen ────────────────────────────────────────────
 
-  var EXAMPLES = [
-    "Generate 200 random sales rows with pandas and plot total revenue per region",
-    "Compute the mean, median and standard deviation of [12, 18, 25, 31, 40, 95]",
-    "Simulate 1,000 dice rolls and plot how often each number appears"
+  // Problems the product solves, shown as "problem → what the agent does"
+  var SOLVES = [
+    { icon: "warn", title: "Messy data you can't trust",
+      text: "Every upload gets an instant health check: duplicates, missing values, outliers, ID columns and typos are flagged before you analyse anything." },
+    { icon: "code", title: "Hours of formulas and pandas",
+      text: "Ask in plain English. The agent writes the Python, runs it on your real file and fixes its own errors when code fails." },
+    { icon: "chart", title: "Charts take too long",
+      text: "Ask for a chart and it appears in the chat, ready to enlarge or download as PNG. No spreadsheet wrangling." },
+    { icon: "shield", title: "AI that invents numbers",
+      text: "Answers come from code executed on your data, not from the model's memory. The code is shown, so you can check it." },
+    { icon: "doc", title: "Findings that are hard to share",
+      text: "One click turns the whole conversation, with answers and charts, into a Markdown report you can send or paste anywhere." },
+    { icon: "lock", title: "Private by design",
+      text: "Runs on your own server, behind an access key. Code runs in a sandbox with internet blocked, and it can use a local model too." }
+  ];
+
+  var STEPS = [
+    { n: "1", title: "Upload", text: "CSV, Excel, JSON or Parquet up to 25 MB, or use the sample." },
+    { n: "2", title: "Ask", text: "“Which region grew fastest?” “Why are returns rising?”" },
+    { n: "3", title: "Get answers", text: "Numbers, charts, the code behind them and a shareable report." }
+  ];
+
+  // Generic prompts that work on any table; they use the sample if no file is loaded
+  var PROMPT_GROUPS = [
+    { label: "Explore", icon: "spark", prompts: [
+      "Give me an overview of this dataset and the 3 most important insights",
+      "Which columns are most strongly related to each other?"
+    ]},
+    { label: "Visualise", icon: "chart", prompts: [
+      "Plot the most important trend over time as a line chart",
+      "Show the biggest categories as a bar chart"
+    ]},
+    { label: "Clean", icon: "warn", prompts: [
+      "Find duplicates, missing values and suspicious values, and tell me how to fix them",
+      "Which rows look like data-entry mistakes?"
+    ]},
+    { label: "Explain", icon: "doc", prompts: [
+      "Explain the main drivers of the key metric in simple terms",
+      "Write a short executive summary of this data for my manager"
+    ]}
   ];
 
   function renderWelcome() {
@@ -200,23 +236,42 @@
     var w = document.createElement("div");
     w.className = "welcome";
     w.innerHTML =
-      '<div class="welcome-icon">' + icon("logo", 28) + "</div>" +
-      "<h1>Ask questions about your data</h1>" +
-      '<p class="lead">Upload a spreadsheet and get an instant profile, then ask in plain English. ' +
-      "The agent writes and runs Python, draws charts and explains what it finds.</p>" +
+      '<div class="welcome-badge">' + icon("spark", 13) + " AI data analyst · runs real Python on your files</div>" +
+      "<h1>Your AI data analyst.<br><span class=\"grad\">Upload a file, ask anything.</span></h1>" +
+      '<p class="lead">Turn a spreadsheet into answers, charts and a report in seconds, without writing formulas or code. ' +
+      "Every number is computed by Python running on your actual data.</p>" +
+
       '<div class="start-cards">' +
-      '<button class="start-card" type="button" data-action="upload"><span class="file-icon">' + icon("upload", 20) +
-      "</span><span><span class=\"sc-title\">Upload a dataset</span><span class=\"sc-sub\">CSV, Excel, JSON or Parquet · or drop a file anywhere</span></span></button>" +
+      '<button class="start-card primary" type="button" data-action="upload"><span class="file-icon">' + icon("upload", 20) +
+      '</span><span><span class="sc-title">Upload your data</span><span class="sc-sub">CSV, Excel, JSON or Parquet · or drop a file anywhere</span></span></button>' +
       '<button class="start-card" type="button" data-action="sample"><span class="file-icon">' + icon("table", 20) +
-      "</span><span><span class=\"sc-title\">Try the sample dataset</span><span class=\"sc-sub\">600 retail orders with a few planted data issues</span></span></button>" +
+      '</span><span><span class="sc-title">Try it with sample data</span><span class="sc-sub">600 retail orders with real-world data problems</span></span></button>' +
       "</div>" +
-      '<div class="capabilities"><span class="cap">Runs real Python</span><span class="cap">Charts in the chat</span>' +
-      '<span class="cap">Data-quality checks</span><span class="cap">Markdown reports</span></div>' +
-      '<div class="examples-label">Or try without a dataset</div>' +
-      '<div class="examples">' + EXAMPLES.map(function (q) {
-        return '<button class="prompt-chip" type="button">' + esc(q) + "</button>";
-      }).join("") + "</div>";
+
+      '<section class="w-section"><h2>What it solves</h2><div class="solves">' +
+      SOLVES.map(function (s) {
+        return '<div class="solve"><span class="solve-icon">' + icon(s.icon, 18) + "</span><div><strong>" + esc(s.title) +
+          "</strong><p>" + esc(s.text) + "</p></div></div>";
+      }).join("") + "</div></section>" +
+
+      '<section class="w-section"><h2>How it works</h2><div class="steps">' +
+      STEPS.map(function (s) {
+        return '<div class="step"><span class="step-n">' + s.n + "</span><strong>" + esc(s.title) + "</strong><p>" + esc(s.text) + "</p></div>";
+      }).join("") + "</div></section>" +
+
+      '<section class="w-section"><h2>Try asking</h2><p class="w-note">Uses the sample dataset if you haven\u2019t uploaded one.</p>' +
+      '<div class="prompt-groups">' +
+      PROMPT_GROUPS.map(function (g) {
+        return '<div class="prompt-group"><div class="pg-label">' + icon(g.icon, 14) + " " + esc(g.label) + "</div>" +
+          g.prompts.map(function (q) {
+            return '<button class="prompt-chip" type="button" data-needs-data="1">' + esc(q) + "</button>";
+          }).join("") + "</div>";
+      }).join("") + "</div></section>" +
+
+      '<p class="w-foot">Built with FastAPI, MCP tool calling, pandas, matplotlib and ChromaDB memory · ' +
+      '<button class="link-btn" type="button" data-action="about">What it can and can\u2019t do</button></p>';
     els.thread.appendChild(w);
+    els.messages.scrollTop = 0;
   }
 
   // ── Rendering: dataset profile ───────────────────────────────────────────
@@ -426,6 +481,23 @@
       });
   }
 
+  // Data prompts from the welcome screen: load the sample first if nothing is loaded
+  function askAboutData(question) {
+    if (state.dataset) return ask(question);
+    addUser("Load the sample dataset");
+    var pending = addThinking("Loading the sample dataset");
+    api("/datasets/sample", { method: "POST" })
+      .then(readJson)
+      .then(function (data) {
+        pending.remove();
+        setDataset({ id: data.dataset_id, name: data.name, rows: data.profile.rows, columns: data.profile.columns });
+        addAnswer("Loaded **" + data.name + "** (" + data.profile.rows.toLocaleString() + " rows × " + data.profile.columns +
+          " columns). Click **View profile** in the sidebar to see its health check.", [], "Sample dataset");
+        ask(question);
+      })
+      .catch(function (err) { pending.remove(); addError("Could not load the sample: " + err.message); });
+  }
+
   function ask(question) {
     question = (question || "").trim();
     if (!question || state.busy) return;
@@ -489,8 +561,14 @@
 
   function checkHealth() {
     fetch("/health").then(function (r) { return r.json(); }).then(function (h) {
+      var chip = $("modelChip");
+      chip.hidden = false;
+      chip.className = "model-chip" + (h.llm_reachable ? "" : " bad");
+      $("modelName").textContent = prettyModel(h.model);
+      chip.title = h.llm_reachable ? "Answers by " + h.model + " (" + h.provider + ")" : "The language model is not reachable";
+      $("aboutModel").textContent = h.model + " via " + (h.provider === "openai" ? "an OpenAI-compatible API (e.g. Groq)" : "local Ollama");
       els.statusDot.className = "dot " + (h.llm_reachable ? "ok" : "bad");
-      els.statusText.textContent = h.model + (h.llm_reachable ? "" : " · unreachable");
+      els.statusText.textContent = h.llm_reachable ? "Online" : "AI offline";
       els.statusText.parentElement.title = h.llm_reachable
         ? "Connected to " + h.model + " (" + h.provider + ")"
         : "The language model is not reachable. Check the server's LLM settings.";
@@ -501,6 +579,14 @@
       els.statusDot.className = "dot bad";
       els.statusText.textContent = "Server unreachable";
     });
+  }
+
+  // "llama-3.3-70b-versatile" → "Llama 3.3 70B"
+  function prettyModel(id) {
+    var m = String(id || "").match(/^([a-z]+)[-_ ]?(\d+(?:\.\d+)?)?.*?(\d+b)\b/i);
+    if (!m) return id;
+    var name = m[1].charAt(0).toUpperCase() + m[1].slice(1);
+    return name + (m[2] ? " " + m[2] : "") + " " + m[3].toUpperCase();
   }
 
   function applyThemeIcon() {
@@ -522,6 +608,13 @@
   }
 
   function closeKeyModal() { els.keyModal.classList.remove("open"); }
+
+  function openAbout() {
+    closeNav();
+    $("aboutModal").classList.add("open");
+  }
+
+  function closeAbout() { $("aboutModal").classList.remove("open"); }
 
   // ── Mobile navigation ────────────────────────────────────────────────────
 
@@ -565,7 +658,10 @@
     if (action === "sample") return loadSample();
     if (action === "profile") return showProfile();
     if (action === "clear-dataset") return setDataset(null);
-    if (t.classList.contains("prompt-chip")) return ask(t.textContent);
+    if (action === "about") return openAbout();
+    if (t.classList.contains("prompt-chip")) {
+      return t.hasAttribute("data-needs-data") ? askAboutData(t.textContent) : ask(t.textContent);
+    }
     if (t.classList.contains("recent-item")) return loadSession(t.getAttribute("data-session"));
     if (t.classList.contains("copy-code")) {
       var code = t.closest(".code").querySelector("code").textContent;
@@ -588,6 +684,9 @@
   els.themeBtn.addEventListener("click", toggleTheme);
   els.keyBtn.addEventListener("click", openKeyModal);
   $("keyCancel").addEventListener("click", closeKeyModal);
+  $("aboutBtn").addEventListener("click", openAbout);
+  $("aboutClose").addEventListener("click", closeAbout);
+  $("aboutModal").addEventListener("click", function (e) { if (e.target.id === "aboutModal") closeAbout(); });
   $("keyForm").addEventListener("submit", function (e) {
     e.preventDefault();
     state.accessKey = els.keyInput.value.trim();
@@ -607,6 +706,7 @@
     if (e.key !== "Escape") return;
     els.lightbox.classList.remove("open");
     closeKeyModal();
+    closeAbout();
     closeNav();
   });
 
