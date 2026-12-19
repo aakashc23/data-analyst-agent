@@ -582,12 +582,17 @@
     });
   }
 
-  // "llama-3.3-70b-versatile" → "Llama 3.3 70B"
+  // "llama-3.3-70b-versatile" → "Llama 3.3 70B", "openai/gpt-oss-120b" → "GPT-OSS 120B"
   function prettyModel(id) {
-    var m = String(id || "").match(/^([a-z]+)[-_ ]?(\d+(?:\.\d+)?)?.*?(\d+b)\b/i);
-    if (!m) return id;
-    var name = m[1].charAt(0).toUpperCase() + m[1].slice(1);
-    return name + (m[2] ? " " + m[2] : "") + " " + m[3].toUpperCase();
+    var raw = String(id || "");
+    var base = raw.split("/").pop().replace(/[-_](versatile|instant|preview|instruct|chat|it)$/i, "");
+    if (!base) return raw;
+    var words = base.split(/[-_]/).filter(Boolean).map(function (w) {
+      if (/^\d+(\.\d+)?b$/i.test(w)) return w.toUpperCase();
+      if (/^(gpt|oss)$/i.test(w)) return w.toUpperCase();
+      return w.charAt(0).toUpperCase() + w.slice(1);
+    });
+    return words.join(" ").replace(/^GPT OSS/, "GPT-OSS");
   }
 
   function applyThemeIcon() {

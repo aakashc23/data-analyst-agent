@@ -225,7 +225,7 @@ No Ollama needed — get a free key at https://console.groq.com and put this in 
 ```bash
 LLM_PROVIDER=openai
 LLM_API_KEY=your-groq-key
-LLM_MODEL=llama-3.3-70b-versatile
+LLM_MODEL=openai/gpt-oss-120b
 ```
 
 ---
@@ -322,7 +322,7 @@ The embedding model and PyTorch need about 2 GB of RAM, so free tiers with
    | Name | Type | Value |
    |------|------|-------|
    | `LLM_PROVIDER` | Variable | `openai` |
-   | `LLM_MODEL` | Variable | `llama-3.3-70b-versatile` |
+   | `LLM_MODEL` | Variable | `openai/gpt-oss-120b` |
    | `PORT` | Variable | `7860` |
    | `LLM_API_KEY` | **Secret** | your Groq key |
    | `APP_ACCESS_KEY` | **Secret** | any password you choose |

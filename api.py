@@ -382,10 +382,11 @@ async def health() -> HealthResponse:
         status="ok" if llm_ok else "degraded",
         provider=cfg.LLM_PROVIDER,
         llm_reachable=llm_ok,
-        model=cfg.active_model,
+        model=getattr(llm, "model", None) or cfg.active_model,
         memory_chunks=chunk_count,
         access_key_required=bool(cfg.APP_ACCESS_KEY),
-        detail=None if llm_ok else (getattr(llm, "last_error", None) or "The language model is not reachable."),
+        detail=(getattr(llm, "notice", None) if llm_ok
+                else (getattr(llm, "last_error", None) or "The language model is not reachable.")),
     )
 
 

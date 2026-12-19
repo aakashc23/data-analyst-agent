@@ -21,7 +21,7 @@ class Config:
     # (Groq, OpenAI, OpenRouter, Together…) — use this for cloud deployment.
     LLM_PROVIDER: str = os.getenv("LLM_PROVIDER", "ollama").strip().lower()
     LLM_BASE_URL: str = os.getenv("LLM_BASE_URL", "https://api.groq.com/openai/v1")
-    LLM_MODEL: str = os.getenv("LLM_MODEL", "llama-3.3-70b-versatile")
+    LLM_MODEL: str = os.getenv("LLM_MODEL", "openai/gpt-oss-120b")
     LLM_API_KEY: str = os.getenv("LLM_API_KEY", "")
 
     # ── Agent loop ────────────────────────────────────────────────────────

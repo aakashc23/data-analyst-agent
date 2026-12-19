@@ -131,11 +131,81 @@ def to_openai_messages(messages: list[dict]) -> list[dict]:
     return out
 
 
+# Providers retire models (Groq dropped llama-3.3-70b-versatile). When the
+# configured model is gone, the client switches to the best chat model the key
+# can use, so the app keeps working without a config change.
+PREFERRED_MODELS = (
+    "openai/gpt-oss-120b",
+    "llama-3.3-70b-versatile",
+    "moonshotai/kimi-k2-instruct",
+    "openai/gpt-oss-20b",
+    "llama-3.1-8b-instant",
+)
+_NON_CHAT_HINTS = ("whisper", "tts", "guard", "orpheus", "playai", "embed", "distil", "compound")
+
+# (base_url, configured model) -> model actually used
+_model_overrides: dict[tuple[str, str], str] = {}
+
+
+def _is_model_missing(exc: LLMError) -> bool:
+    code = (exc.code or "").lower()
+    return exc.status == 404 or code in {"model_not_found", "model_decommissioned"} or "decommissioned" in str(exc).lower()
+
+
+def pick_fallback_model(ids: list[str]) -> str | None:
+    """Choose the best chat model from a provider's /models list."""
+    available = [i for i in ids if i]
+    for name in PREFERRED_MODELS:
+        if name in available:
+            return name
+    chat = [i for i in available if not any(h in i.lower() for h in _NON_CHAT_HINTS)]
+    if not chat:
+        return None
+
+    def size(model_id: str) -> float:
+        m = re.findall(r"(\d+(?:\.\d+)?)b\b", model_id.lower())
+        return float(m[-1]) if m else 0.0
+
+    return max(chat, key=size)
+
+
 class OpenAICompatibleClient:
     def __init__(self) -> None:
         self.base_url = cfg.LLM_BASE_URL.rstrip("/")
-        self.model = cfg.LLM_MODEL
+        self.configured_model = cfg.LLM_MODEL
+        self.model = _model_overrides.get((self.base_url, self.configured_model), self.configured_model)
         self.api_key = cfg.LLM_API_KEY
+        self.last_error: str | None = None
+        self.notice: str | None = None
+
+    async def _list_models(self) -> list[str]:
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            r = await client.get(f"{self.base_url}/models", headers=self._headers())
+        if r.status_code >= 400:
+            raise _error_from_response(r)
+        return [m.get("id") for m in (r.json().get("data") or []) if isinstance(m, dict) and m.get("id")]
+
+    def _use_model(self, model: str) -> None:
+        log.warning(f"Model '{self.configured_model}' is not available; using '{model}' instead")
+        _model_overrides[(self.base_url, self.configured_model)] = model
+        self.model = model
+        self.notice = (
+            f"'{self.configured_model}' is no longer offered by the provider, so '{model}' is used. "
+            f"Set LLM_MODEL={model} to make this permanent."
+        )
+
+    async def _switch_to_available_model(self) -> bool:
+        """After a 'model not found' error, move to a model the key can use."""
+        try:
+            ids = await self._list_models()
+        except Exception as exc:
+            log.error(f"Could not list models: {exc}")
+            return False
+        choice = pick_fallback_model(ids)
+        if not choice or choice == self.model:
+            return False
+        self._use_model(choice)
+        return True
 
     def _headers(self) -> dict[str, str]:
         return {"Authorization": f"Bearer {self.api_key}"}
@@ -170,7 +240,8 @@ class OpenAICompatibleClient:
             "model": self.model,
             "messages": to_openai_messages(messages),
             "temperature": temperature,
-            "max_tokens": 1024,
+            # Reasoning models (gpt-oss) count their thinking against this limit.
+            "max_tokens": 4096,
         }
         if tools:
             payload["tools"] = tools
@@ -179,7 +250,13 @@ class OpenAICompatibleClient:
         log.debug(f"Sending {len(messages)} messages to {self.base_url} ({self.model})")
 
         try:
-            data = await self._post(payload)
+            try:
+                data = await self._post(payload)
+            except LLMError as exc:
+                if not (_is_model_missing(exc) and await self._switch_to_available_model()):
+                    raise
+                payload["model"] = self.model
+                data = await self._post(payload)
         except LLMError as exc:
             if not (tools and _is_tool_use_failure(exc)):
                 raise
@@ -225,29 +302,39 @@ class OpenAICompatibleClient:
 
     async def health_check(self) -> bool:
         """
-        Return True if the API key works and the configured model is offered.
+        Return True if the API key works and a usable model is offered.
+        If the configured model is gone, switch to the best available one.
         On failure the reason is kept in self.last_error.
         """
-        self.last_error: str | None = None
+        self.last_error = None
         if not self.api_key:
             self.last_error = "LLM_API_KEY is not set on the server."
             return False
         try:
-            async with httpx.AsyncClient(timeout=10.0) as client:
-                r = await client.get(f"{self.base_url}/models", headers=self._headers())
-            if r.status_code >= 400:
-                self.last_error = f"The LLM API refused the key (HTTP {r.status_code}): {_error_from_response(r)}"
-                return False
-            ids = [m.get("id") for m in (r.json().get("data") or []) if isinstance(m, dict)]
-            if ids and self.model not in ids:
-                chat_models = sorted(i for i in ids if i and not any(w in i for w in ("whisper", "tts", "guard")))
-                self.last_error = (
-                    f"Model '{self.model}' is not available. Set LLM_MODEL to one of: "
-                    + ", ".join(chat_models[:8])
-                )
-                return False
-            return True
+            ids = await self._list_models()
+        except LLMError as exc:
+            self.last_error = f"The LLM API refused the key (HTTP {exc.status}): {exc}"
+            return False
         except Exception as exc:
             self.last_error = f"Could not reach {self.base_url}: {exc}"
             log.error(f"LLM API health check failed: {exc}")
             return False
+
+        if not ids or self.model in ids:
+            if self.model != self.configured_model:
+                self.notice = (
+                    f"'{self.configured_model}' is no longer offered by the provider, so '{self.model}' is used. "
+                    f"Set LLM_MODEL={self.model} to make this permanent."
+                )
+            return True
+        if self.configured_model in ids:
+            # The configured model is back; stop using the fallback.
+            _model_overrides.pop((self.base_url, self.configured_model), None)
+            self.model = self.configured_model
+            return True
+        choice = pick_fallback_model(ids)
+        if choice:
+            self._use_model(choice)
+            return True
+        self.last_error = f"Model '{self.model}' is not available and no chat model was found for this key."
+        return False

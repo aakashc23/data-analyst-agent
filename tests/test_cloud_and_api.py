@@ -211,14 +211,68 @@ class TestLLMFailures:
         resp = run(self._client(monkeypatch, handler).chat([{"role": "user", "content": "x"}]))
         assert resp.content == "ok" and calls["n"] == 3
 
-    def test_health_check_reports_missing_model(self, monkeypatch):
+    # The list Groq returned for the user's key after llama-3.3-70b-versatile was retired
+    GROQ_MODELS = ["allam-2-7b", "canopylabs/orpheus-arabic-saudi", "canopylabs/orpheus-v1-english",
+                   "openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"]
+
+    @pytest.fixture(autouse=True)
+    def _clear_overrides(self):
+        from llm import openai_client
+
+        openai_client._model_overrides.clear()
+        yield
+        openai_client._model_overrides.clear()
+
+    def test_pick_fallback_model(self):
+        from llm.openai_client import pick_fallback_model
+
+        assert pick_fallback_model(self.GROQ_MODELS) == "openai/gpt-oss-120b"
+        assert pick_fallback_model(["allam-2-7b", "qwen/qwen3.8-27b", "canopylabs/orpheus-v1-english"]) == "qwen/qwen3.8-27b"
+        assert pick_fallback_model(["whisper-large-v3", "canopylabs/orpheus-v1-english"]) is None
+
+    def test_chat_switches_from_retired_model(self, monkeypatch):
+        from llm import openai_client
+
+        seen = []
+
         def handler(request):
-            return httpx.Response(200, json={"data": [{"id": "llama-3.1-8b-instant"}, {"id": "whisper-large-v3"}]})
+            if request.url.path.endswith("/models"):
+                return httpx.Response(200, json={"data": [{"id": i} for i in self.GROQ_MODELS]})
+            model = json.loads(request.content)["model"]
+            seen.append(model)
+            if model == "llama-3.3-70b-versatile":
+                return httpx.Response(404, json={"error": {
+                    "message": "The model `llama-3.3-70b-versatile` does not exist or you do not have access to it.",
+                    "type": "invalid_request_error", "code": "model_not_found"}})
+            return httpx.Response(200, json={"choices": [{"message": {"content": "Hello!"}}]})
+
+        c = self._client(monkeypatch, handler)
+        c.model = c.configured_model = "llama-3.3-70b-versatile"
+        resp = run(c.chat([{"role": "user", "content": "hi"}], tools=[{"type": "function"}]))
+        assert resp.content == "Hello!"
+        assert seen == ["llama-3.3-70b-versatile", "openai/gpt-oss-120b"]
+        # later clients start on the working model straight away
+        monkeypatch.setattr(openai_client.cfg, "LLM_MODEL", "llama-3.3-70b-versatile")
+        assert openai_client.OpenAICompatibleClient().model == "openai/gpt-oss-120b"
+
+    def test_health_check_switches_from_retired_model(self, monkeypatch):
+        def handler(request):
+            return httpx.Response(200, json={"data": [{"id": i} for i in self.GROQ_MODELS]})
+
+        c = self._client(monkeypatch, handler)
+        c.model = c.configured_model = "llama-3.3-70b-versatile"
+        assert run(c.health_check()) is True
+        assert c.model == "openai/gpt-oss-120b"
+        assert "LLM_MODEL=openai/gpt-oss-120b" in c.notice
+
+    def test_health_check_no_chat_model(self, monkeypatch):
+        def handler(request):
+            return httpx.Response(200, json={"data": [{"id": "whisper-large-v3"}]})
 
         c = self._client(monkeypatch, handler)
         c.model = "retired-model"
         assert run(c.health_check()) is False
-        assert "llama-3.1-8b-instant" in c.last_error and "whisper" not in c.last_error
+        assert "retired-model" in c.last_error
 
     def test_health_check_bad_key(self, monkeypatch):
         def handler(request):
