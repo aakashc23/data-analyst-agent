@@ -10,6 +10,7 @@ Select it with LLM_PROVIDER=openai and set LLM_API_KEY / LLM_BASE_URL / LLM_MODE
 from __future__ import annotations
 
 import json
+import re
 from typing import Any
 
 import httpx
@@ -26,12 +27,63 @@ from utils.logger import get_logger
 
 log = get_logger(__name__)
 
+KNOWN_TOOLS = {"file_search", "pdf_read", "web_scrape", "vector_search", "code_exec"}
+
+
+class LLMError(Exception):
+    """An error response from the LLM API, with the provider's own message."""
+
+    def __init__(self, status: int, message: str, code: str | None = None, details: dict | None = None):
+        super().__init__(message)
+        self.status = status
+        self.code = code
+        self.details = details or {}
+
+
+def _error_from_response(response: httpx.Response) -> LLMError:
+    try:
+        body = response.json()
+    except ValueError:
+        body = {}
+    err = body.get("error") if isinstance(body, dict) else None
+    if isinstance(err, dict):
+        message = err.get("message") or response.text[:300]
+        code = err.get("code") or err.get("type")
+        return LLMError(response.status_code, message, code, err)
+    message = err if isinstance(err, str) else (response.text[:300] or f"HTTP {response.status_code}")
+    return LLMError(response.status_code, message)
+
 
 def _is_retryable(exc: BaseException) -> bool:
     """Retry network errors, rate limits and server errors, not bad requests."""
+    if isinstance(exc, LLMError):
+        return exc.status == 429 or exc.status >= 500
     if isinstance(exc, httpx.HTTPStatusError):
         return exc.response.status_code == 429 or exc.response.status_code >= 500
     return isinstance(exc, httpx.TransportError)
+
+
+def _is_tool_use_failure(exc: LLMError) -> bool:
+    """Groq returns 400 'tool_use_failed' when the model writes a malformed tool call."""
+    return exc.status == 400 and (
+        exc.code == "tool_use_failed" or "failed to call a function" in str(exc).lower()
+    )
+
+
+# Llama models on Groq sometimes write calls as <function=name>{...}</function>
+_FUNCTION_TAG_RE = re.compile(r"<function=([A-Za-z_][\w-]*)>?\s*(\{.*?\})\s*</function>", re.DOTALL)
+
+
+def _tool_calls_from_failed_generation(text: str) -> list[ToolCall]:
+    calls: list[ToolCall] = []
+    for i, (name, raw) in enumerate(_FUNCTION_TAG_RE.findall(text or "")):
+        try:
+            args = json.loads(raw)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(args, dict) and name in KNOWN_TOOLS and not _arguments_are_schema_leaked(args):
+            calls.append(ToolCall(id=f"recovered_{i}", name=name, arguments=args))
+    return calls or _extract_tool_calls_from_text(text or "")
 
 
 def to_openai_messages(messages: list[dict]) -> list[dict]:
@@ -94,12 +146,26 @@ class OpenAICompatibleClient:
         retry=retry_if_exception(_is_retryable),
         reraise=True,
     )
+    async def _post(self, payload: dict[str, Any]) -> dict:
+        async with httpx.AsyncClient(timeout=120.0) as client:
+            response = await client.post(
+                f"{self.base_url}/chat/completions",
+                json=payload,
+                headers=self._headers(),
+            )
+        if response.status_code >= 400:
+            log.error(f"LLM API error {response.status_code}: {response.text[:500]}")
+            raise _error_from_response(response)
+        return response.json()
+
     async def chat(
         self,
         messages: list[dict],
         tools: list[dict] | None = None,
         temperature: float = 0.1,
     ) -> LLMResponse:
+        if not self.api_key:
+            raise LLMError(401, "LLM_API_KEY is not set on the server.")
         payload: dict[str, Any] = {
             "model": self.model,
             "messages": to_openai_messages(messages),
@@ -112,16 +178,22 @@ class OpenAICompatibleClient:
 
         log.debug(f"Sending {len(messages)} messages to {self.base_url} ({self.model})")
 
-        async with httpx.AsyncClient(timeout=120.0) as client:
-            response = await client.post(
-                f"{self.base_url}/chat/completions",
-                json=payload,
-                headers=self._headers(),
-            )
-            if response.status_code >= 400:
-                log.error(f"LLM API error {response.status_code}: {response.text[:500]}")
-            response.raise_for_status()
-            data = response.json()
+        try:
+            data = await self._post(payload)
+        except LLMError as exc:
+            if not (tools and _is_tool_use_failure(exc)):
+                raise
+            # The model tried to call a tool but wrote it badly. Use the call if
+            # it can be parsed; otherwise ask again without tools (small talk
+            # like "hi" needs none).
+            recovered = _tool_calls_from_failed_generation(str(exc.details.get("failed_generation", "")))
+            if recovered:
+                log.warning(f"Recovered {len(recovered)} tool call(s) from a failed generation")
+                return LLMResponse(content="", tool_calls=recovered, finish_reason="tool_calls")
+            log.warning("Malformed tool call from the model; retrying without tools")
+            payload.pop("tools", None)
+            payload.pop("tool_choice", None)
+            data = await self._post(payload)
 
         choice = (data.get("choices") or [{}])[0]
         message: dict = choice.get("message", {})
@@ -152,15 +224,30 @@ class OpenAICompatibleClient:
         )
 
     async def health_check(self) -> bool:
-        """Return True if the API key works and the endpoint answers."""
+        """
+        Return True if the API key works and the configured model is offered.
+        On failure the reason is kept in self.last_error.
+        """
+        self.last_error: str | None = None
         if not self.api_key:
-            log.error("LLM_API_KEY is not set")
+            self.last_error = "LLM_API_KEY is not set on the server."
             return False
         try:
             async with httpx.AsyncClient(timeout=10.0) as client:
                 r = await client.get(f"{self.base_url}/models", headers=self._headers())
-                r.raise_for_status()
-                return True
+            if r.status_code >= 400:
+                self.last_error = f"The LLM API refused the key (HTTP {r.status_code}): {_error_from_response(r)}"
+                return False
+            ids = [m.get("id") for m in (r.json().get("data") or []) if isinstance(m, dict)]
+            if ids and self.model not in ids:
+                chat_models = sorted(i for i in ids if i and not any(w in i for w in ("whisper", "tts", "guard")))
+                self.last_error = (
+                    f"Model '{self.model}' is not available. Set LLM_MODEL to one of: "
+                    + ", ".join(chat_models[:8])
+                )
+                return False
+            return True
         except Exception as exc:
+            self.last_error = f"Could not reach {self.base_url}: {exc}"
             log.error(f"LLM API health check failed: {exc}")
             return False

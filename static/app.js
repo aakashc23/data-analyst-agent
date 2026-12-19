@@ -85,7 +85,7 @@
     t.className = "toast" + (kind === "bad" ? " bad" : "");
     t.textContent = message;
     els.toasts.appendChild(t);
-    setTimeout(function () { t.remove(); }, 3800);
+    setTimeout(function () { t.remove(); }, kind === "bad" ? 9000 : 3800);
   }
 
   // ── Rendering: messages ──────────────────────────────────────────────────
@@ -565,13 +565,14 @@
       chip.hidden = false;
       chip.className = "model-chip" + (h.llm_reachable ? "" : " bad");
       $("modelName").textContent = prettyModel(h.model);
-      chip.title = h.llm_reachable ? "Answers by " + h.model + " (" + h.provider + ")" : "The language model is not reachable";
+      chip.title = h.llm_reachable ? "Answers by " + h.model + " (" + h.provider + ")" : (h.detail || "The language model is not reachable");
+      if (!h.llm_reachable && h.detail) toast("AI model problem: " + h.detail, "bad");
       $("aboutModel").textContent = h.model + " via " + (h.provider === "openai" ? "an OpenAI-compatible API (e.g. Groq)" : "local Ollama");
       els.statusDot.className = "dot " + (h.llm_reachable ? "ok" : "bad");
       els.statusText.textContent = h.llm_reachable ? "Online" : "AI offline";
       els.statusText.parentElement.title = h.llm_reachable
         ? "Connected to " + h.model + " (" + h.provider + ")"
-        : "The language model is not reachable. Check the server's LLM settings.";
+        : (h.detail || "The language model is not reachable. Check the server's LLM settings.");
       state.keyRequired = !!h.access_key_required;
       els.keyBtn.hidden = !state.keyRequired;
       if (state.keyRequired && !state.accessKey) openKeyModal();

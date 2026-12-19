@@ -112,7 +112,9 @@ class TestOpenAICompatibleClient:
             return httpx.Response(200, json={"choices": [{"message": {"content": "The mean is 20."}}]})
 
         monkeypatch.setattr(openai_client.httpx, "AsyncClient", _fake_api(handler))
-        resp = run(openai_client.OpenAICompatibleClient().chat([{"role": "user", "content": "x"}]))
+        client = openai_client.OpenAICompatibleClient()
+        client.api_key = "k"
+        resp = run(client.chat([{"role": "user", "content": "x"}]))
         assert resp.content == "The mean is 20."
         assert resp.tool_calls == []
 
@@ -126,9 +128,12 @@ class TestOpenAICompatibleClient:
             return httpx.Response(400, json={"error": "bad"})
 
         monkeypatch.setattr(openai_client.httpx, "AsyncClient", _fake_api(handler))
-        with pytest.raises(httpx.HTTPStatusError):
-            run(openai_client.OpenAICompatibleClient().chat([{"role": "user", "content": "x"}]))
+        client = openai_client.OpenAICompatibleClient()
+        client.api_key = "k"
+        with pytest.raises(openai_client.LLMError) as info:
+            run(client.chat([{"role": "user", "content": "x"}]))
         assert calls["n"] == 1
+        assert info.value.status == 400
 
     def test_health_check_needs_key(self):
         from llm.openai_client import OpenAICompatibleClient
@@ -136,6 +141,92 @@ class TestOpenAICompatibleClient:
         client = OpenAICompatibleClient()
         client.api_key = ""
         assert run(client.health_check()) is False
+
+
+# ── Groq-style failures ───────────────────────────────────────────────────────
+
+class TestLLMFailures:
+    def _client(self, monkeypatch, handler):
+        from llm import openai_client
+
+        monkeypatch.setattr(openai_client.httpx, "AsyncClient", _fake_api(handler))
+        c = openai_client.OpenAICompatibleClient()
+        c.api_key = "k"
+        return c
+
+    def test_tool_use_failed_retries_without_tools(self, monkeypatch):
+        bodies = []
+
+        def handler(request):
+            body = json.loads(request.content)
+            bodies.append(body)
+            if "tools" in body:
+                return httpx.Response(400, json={"error": {
+                    "message": "Failed to call a function. Please adjust your prompt.",
+                    "type": "invalid_request_error", "code": "tool_use_failed",
+                    "failed_generation": "Hello! How can I help?"}})
+            return httpx.Response(200, json={"choices": [{"message": {"content": "Hi! Upload a dataset to start."}}]})
+
+        resp = run(self._client(monkeypatch, handler).chat([{"role": "user", "content": "hi"}], tools=[{"type": "function"}]))
+        assert resp.content == "Hi! Upload a dataset to start."
+        assert len(bodies) == 2 and "tools" not in bodies[1]
+
+    def test_tool_use_failed_recovers_tool_call(self, monkeypatch):
+        calls = {"n": 0}
+
+        def handler(request):
+            calls["n"] += 1
+            return httpx.Response(400, json={"error": {
+                "message": "Failed to call a function.", "code": "tool_use_failed",
+                "failed_generation": '<function=code_exec>{"code": "print(2)"}</function>'}})
+
+        resp = run(self._client(monkeypatch, handler).chat([{"role": "user", "content": "x"}], tools=[{"type": "function"}]))
+        assert calls["n"] == 1
+        assert resp.tool_calls[0].name == "code_exec"
+        assert resp.tool_calls[0].arguments == {"code": "print(2)"}
+
+    def test_provider_message_is_kept(self, monkeypatch):
+        from llm.openai_client import LLMError
+
+        def handler(request):
+            return httpx.Response(400, json={"error": {
+                "message": "The model `old-model` has been decommissioned.", "code": "model_decommissioned"}})
+
+        with pytest.raises(LLMError) as info:
+            run(self._client(monkeypatch, handler).chat([{"role": "user", "content": "x"}]))
+        assert "decommissioned" in str(info.value)
+
+    def test_rate_limit_is_retried(self, monkeypatch):
+        from llm import openai_client
+
+        monkeypatch.setattr(openai_client.wait_exponential, "__call__", lambda self, rs: 0)
+        calls = {"n": 0}
+
+        def handler(request):
+            calls["n"] += 1
+            if calls["n"] < 3:
+                return httpx.Response(429, json={"error": {"message": "Rate limit reached"}})
+            return httpx.Response(200, json={"choices": [{"message": {"content": "ok"}}]})
+
+        resp = run(self._client(monkeypatch, handler).chat([{"role": "user", "content": "x"}]))
+        assert resp.content == "ok" and calls["n"] == 3
+
+    def test_health_check_reports_missing_model(self, monkeypatch):
+        def handler(request):
+            return httpx.Response(200, json={"data": [{"id": "llama-3.1-8b-instant"}, {"id": "whisper-large-v3"}]})
+
+        c = self._client(monkeypatch, handler)
+        c.model = "retired-model"
+        assert run(c.health_check()) is False
+        assert "llama-3.1-8b-instant" in c.last_error and "whisper" not in c.last_error
+
+    def test_health_check_bad_key(self, monkeypatch):
+        def handler(request):
+            return httpx.Response(401, json={"error": {"message": "Invalid API Key"}})
+
+        c = self._client(monkeypatch, handler)
+        assert run(c.health_check()) is False
+        assert "Invalid API Key" in c.last_error
 
 
 # ── Provider switch ───────────────────────────────────────────────────────────
@@ -174,6 +265,20 @@ def api_client(monkeypatch):
 
 
 class TestAPI:
+    def test_llm_error_is_shown_to_user(self, api_client, monkeypatch):
+        import api
+        from config import cfg
+        from llm.openai_client import LLMError
+
+        async def failing(self, query, context=None):
+            raise LLMError(400, "The model `x` has been decommissioned.")
+
+        monkeypatch.setattr(cfg, "APP_ACCESS_KEY", "")
+        monkeypatch.setattr(api.DataAnalystAgent, "run_query", failing)
+        r = api_client.post("/chat", json={"query": "hi"})
+        assert r.status_code == 502
+        assert "decommissioned" in r.json()["detail"]
+
     def test_index_serves_ui(self, api_client):
         r = api_client.get("/")
         assert r.status_code == 200

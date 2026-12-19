@@ -43,6 +43,7 @@ from pydantic import BaseModel, Field
 
 from config import cfg
 from llm import get_llm_client
+from llm.openai_client import LLMError
 from mcp_client.dispatcher import MCPDispatcher
 from memory.long_term import LongTermMemory
 from memory.short_term import ShortTermMemory
@@ -170,6 +171,7 @@ class HealthResponse(BaseModel):
     model: str
     memory_chunks: int
     access_key_required: bool
+    detail: str | None = None
 
 
 class MemoryResult(BaseModel):
@@ -221,10 +223,20 @@ async def chat(req: ChatRequest) -> ChatResponse:
 
         try:
             response = await _agent.run_query(req.query, context=context)
+        except LLMError as exc:
+            metrics_store.record_error()
+            log.error(f"LLM error: {exc.status} {exc}")
+            raise HTTPException(
+                status_code=502,
+                detail=f"The language model returned an error (HTTP {exc.status}): {exc}",
+            )
         except Exception as exc:
             metrics_store.record_error()
             log.error(f"Chat endpoint error: {exc}", exc_info=True)
-            raise HTTPException(status_code=500, detail="The agent failed to answer. Check the server logs.")
+            raise HTTPException(
+                status_code=500,
+                detail=f"The agent failed to answer ({type(exc).__name__}: {str(exc)[:300]})",
+            )
 
         duration = round(time.perf_counter() - t0, 3)
         tool_calls_made = metrics_store.total_tool_calls - tool_calls_before
@@ -373,6 +385,7 @@ async def health() -> HealthResponse:
         model=cfg.active_model,
         memory_chunks=chunk_count,
         access_key_required=bool(cfg.APP_ACCESS_KEY),
+        detail=None if llm_ok else (getattr(llm, "last_error", None) or "The language model is not reachable."),
     )
 
 
