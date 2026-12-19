@@ -12,7 +12,9 @@ import asyncio
 import json
 import os
 import sys
+import shutil
 import tempfile
+import uuid
 import anyio
 from pathlib import Path
 
@@ -95,6 +97,84 @@ def _patched_open(file, *args, **kwargs):
 _bt.open = _patched_open
 del _bt
 """
+
+
+# Figures that were drawn but never saved are written out after the run so
+# they still reach the user. Figure.savefig is wrapped to remember which
+# figures were already saved, so nothing is exported twice.
+_FIGURE_TRACKING_PREAMBLE = """\
+import matplotlib.figure as _mpl_figure
+_daa_orig_savefig = _mpl_figure.Figure.savefig
+def _daa_savefig(self, *args, **kwargs):
+    self._daa_saved = True
+    return _daa_orig_savefig(self, *args, **kwargs)
+_mpl_figure.Figure.savefig = _daa_savefig
+"""
+
+
+def _build_autosave_epilogue(out_dir: str) -> str:
+    return f"""
+
+import sys as _daa_sys
+if 'matplotlib.pyplot' in _daa_sys.modules:
+    _daa_plt = _daa_sys.modules['matplotlib.pyplot']
+    for _daa_n in _daa_plt.get_fignums():
+        _daa_fig = _daa_plt.figure(_daa_n)
+        if not getattr(_daa_fig, '_daa_saved', False) and _daa_fig.axes:
+            _daa_fig.savefig(_daa_os.path.join({out_dir!r}, f'figure_{{_daa_n}}.png'), bbox_inches='tight')
+"""
+
+
+_IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".svg"}
+_MAX_CHARTS_PER_RUN = 6
+
+
+def _image_files(search_dirs: list[Path]) -> dict[Path, int]:
+    """
+    Image files (path → mtime in ns) in the given folders and one level of
+    sub-folders (where tempfile.mkdtemp() output lands).
+    """
+    found: dict[Path, int] = {}
+    for base in search_dirs:
+        if not base.is_dir():
+            continue
+        try:
+            candidates = list(base.iterdir())
+        except OSError:
+            continue
+        for sub in list(candidates):
+            if sub.is_dir():
+                try:
+                    candidates.extend(sub.iterdir())
+                except OSError:
+                    continue
+        for f in candidates:
+            try:
+                if f.suffix.lower() in _IMAGE_SUFFIXES and f.is_file():
+                    found[f] = f.stat().st_mtime_ns
+            except OSError:
+                continue
+    return found
+
+
+def _collect_charts(before: dict[Path, int], search_dirs: list[Path]) -> list[str]:
+    """
+    Copy images that were created or rewritten during this run (compared with
+    the *before* snapshot) into CHARTS_DIR under random names; return the names.
+    """
+    after = _image_files(search_dirs)
+    changed = [f for f, mtime in after.items() if before.get(f) != mtime]
+
+    cfg.CHARTS_DIR.mkdir(parents=True, exist_ok=True)
+    names: list[str] = []
+    for f in sorted(changed, key=lambda x: after[x])[:_MAX_CHARTS_PER_RUN]:
+        name = f"{uuid.uuid4().hex}{f.suffix.lower()}"
+        try:
+            shutil.copyfile(f, cfg.CHARTS_DIR / name)
+        except OSError:
+            continue
+        names.append(name)
+    return names
 
 
 def _sanitize_code(code: str) -> str:
@@ -194,13 +274,17 @@ async def call_tool(name: str, arguments: dict) -> list[TextContent]:
 
     # PATCH 3 + 4 — assemble full code: security preamble → matplotlib
     # backend fix → /tmp path redirect → user code.
+    autosave_dir = tempfile.mkdtemp(prefix="daa_figs_")
     full_code = (
         _MATPLOTLIB_PREAMBLE
+        + _FIGURE_TRACKING_PREAMBLE
         + "\n"
         + _build_path_preamble(_TMP_DIR)
-        + "\n"
+        + "\nimport os as _daa_os\n"
         + code
+        + _build_autosave_epilogue(autosave_dir)
     )
+    images_before = _image_files([Path(_TMP_DIR)])
 
     with tempfile.NamedTemporaryFile(
         suffix=".py", delete=False, mode="w", encoding="utf-8"
@@ -254,6 +338,17 @@ async def call_tool(name: str, arguments: dict) -> list[TextContent]:
             os.unlink(tmp_path)
         except OSError:
             pass
+
+    try:
+        charts = _collect_charts(images_before, [Path(_TMP_DIR)])
+    except Exception as exc:  # charts are a bonus; never fail the tool for them
+        charts = []
+        result["stderr"] += f"\n[chart capture failed: {exc}]"
+    finally:
+        shutil.rmtree(autosave_dir, ignore_errors=True)
+    if charts:
+        result["charts"] = charts
+        result["note"] = f"{len(charts)} chart(s) captured and shown to the user."
 
     return [TextContent(type="text", text=json.dumps(result))]
 

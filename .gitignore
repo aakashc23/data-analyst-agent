@@ -21,6 +21,9 @@ env/
 # Agent data (do not commit)
 data/chroma_store/
 data/sessions/
+data/uploads/
+data/charts/
+data/metrics.json
 
 # Matplotlib output
 /tmp/*.png

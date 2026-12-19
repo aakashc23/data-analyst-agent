@@ -164,7 +164,8 @@ def api_client(monkeypatch):
 
     import api
 
-    async def fake_run_query(self, query):
+    async def fake_run_query(self, query, context=None):
+        self.last_charts = []
         return f"echo: {query}"
 
     monkeypatch.setattr(api.DataAnalystAgent, "run_query", fake_run_query)

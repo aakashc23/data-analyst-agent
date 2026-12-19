@@ -35,6 +35,11 @@ class Config:
     CHROMA_COLLECTION: str = os.getenv("CHROMA_COLLECTION", "analyst_memory")
     SHORT_TERM_MEMORY_SIZE: int = int(os.getenv("SHORT_TERM_MEMORY_SIZE", "20"))
 
+    # ── Uploads & charts ──────────────────────────────────────────────────
+    UPLOADS_DIR: Path = Path(os.getenv("UPLOADS_DIR", "./data/uploads"))
+    CHARTS_DIR: Path = Path(os.getenv("CHARTS_DIR", "./data/charts"))
+    MAX_UPLOAD_MB: int = int(os.getenv("MAX_UPLOAD_MB", "25"))
+
     # ── Embeddings ────────────────────────────────────────────────────────
     EMBEDDING_MODEL: str = "all-MiniLM-L6-v2"  # ~80 MB, CPU-safe
 
@@ -57,6 +62,8 @@ class Config:
     def ensure_dirs(cls) -> None:
         cls.SESSION_MEMORY_DIR.mkdir(parents=True, exist_ok=True)
         cls.CHROMA_PERSIST_DIR.mkdir(parents=True, exist_ok=True)
+        cls.UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
+        cls.CHARTS_DIR.mkdir(parents=True, exist_ok=True)
         Path("./data").mkdir(parents=True, exist_ok=True)
 
 

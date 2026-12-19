@@ -7,7 +7,11 @@ not just an interactive CLI.
 
 Endpoints:
   GET  /                — browser chat UI
-  POST /chat            — single-turn query, returns agent response
+  POST /chat            — single-turn query, returns agent response (+ charts)
+  POST /datasets        — upload a CSV/Excel/JSON/Parquet file, returns an instant profile
+  GET  /datasets/{id}   — profile of an uploaded dataset
+  GET  /sessions/{id}/report — Markdown report of a session
+  GET  /charts/{file}   — chart images created by the agent
   GET  /health          — liveness + LLM status
   GET  /memory/search   — semantic search over long-term ChromaDB memory
   GET  /metrics         — latency and usage statistics
@@ -23,11 +27,16 @@ import time
 from contextlib import asynccontextmanager
 from typing import Any
 
+import json
+import re
 import secrets
+import shutil
+import uuid
 from pathlib import Path
 
-from fastapi import Depends, FastAPI, Header, HTTPException, Query
-from fastapi.responses import FileResponse
+from fastapi import Depends, FastAPI, File, Header, HTTPException, Query, Request, UploadFile
+from fastapi.responses import FileResponse, PlainTextResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from config import cfg
@@ -38,6 +47,7 @@ from memory.short_term import ShortTermMemory
 from orchestrator import DataAnalystAgent, SYSTEM_PROMPT
 from utils.logger import get_logger
 from utils.metrics import metrics_store
+from utils import profiler, report
 
 log = get_logger(__name__)
 
@@ -80,6 +90,11 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+cfg.CHARTS_DIR.mkdir(parents=True, exist_ok=True)
+# Chart names are random UUIDs, so they are served without the access key
+# (this lets <img> tags load them directly).
+app.mount("/charts", StaticFiles(directory=str(cfg.CHARTS_DIR)), name="charts")
+
 
 # ── Request / Response schemas ────────────────────────────────────────────────
 
@@ -87,7 +102,13 @@ class ChatRequest(BaseModel):
     query: str = Field(..., min_length=1, max_length=8000, description="User query")
     session_id: str | None = Field(
         default=None,
+        pattern=r"^[A-Za-z0-9_-]{1,64}$",
         description="Optional session ID to continue an existing conversation",
+    )
+    dataset_id: str | None = Field(
+        default=None,
+        pattern=r"^[a-f0-9]{12}$",
+        description="Optional uploaded dataset to analyse (from POST /datasets)",
     )
 
 
@@ -96,6 +117,38 @@ class ChatResponse(BaseModel):
     session_id: str
     duration_seconds: float
     tool_calls_made: int
+    charts: list[str] = Field(default_factory=list, description="URLs of charts created for this answer")
+
+
+class DatasetResponse(BaseModel):
+    dataset_id: str
+    name: str
+    profile: dict[str, Any]
+
+
+# ── Uploaded datasets ─────────────────────────────────────────────────────────
+# Each upload lives in data/uploads/<dataset_id>/ with the file and meta.json.
+
+_DATASET_ID_RE = re.compile(r"^[a-f0-9]{12}$")
+
+
+def _safe_filename(name: str) -> str:
+    base = Path(name or "dataset").name
+    stem = re.sub(r"[^A-Za-z0-9._-]+", "_", Path(base).stem).strip("._") or "dataset"
+    return stem[:80] + Path(base).suffix.lower()
+
+
+def _dataset_dir(dataset_id: str) -> Path:
+    if not _DATASET_ID_RE.match(dataset_id):
+        raise HTTPException(status_code=400, detail="Invalid dataset id")
+    return cfg.UPLOADS_DIR / dataset_id
+
+
+def _load_dataset_meta(dataset_id: str) -> dict[str, Any]:
+    meta_path = _dataset_dir(dataset_id) / "meta.json"
+    if not meta_path.exists():
+        raise HTTPException(status_code=404, detail="Dataset not found")
+    return json.loads(meta_path.read_text(encoding="utf-8"))
 
 
 class HealthResponse(BaseModel):
@@ -137,6 +190,13 @@ async def chat(req: ChatRequest) -> ChatResponse:
     if _agent is None:
         raise HTTPException(status_code=503, detail="Agent not initialised")
 
+    context = None
+    dataset_name = None
+    if req.dataset_id:
+        meta = _load_dataset_meta(req.dataset_id)
+        dataset_name = meta["name"]
+        context = profiler.llm_context(Path(meta["path"]), meta["profile"], meta["name"])
+
     async with _agent_lock:
         # Continue the given session, or start a new one so that different
         # callers never share a conversation.
@@ -148,7 +208,7 @@ async def chat(req: ChatRequest) -> ChatResponse:
         tool_calls_before = metrics_store.total_tool_calls
 
         try:
-            response = await _agent.run_query(req.query)
+            response = await _agent.run_query(req.query, context=context)
         except Exception as exc:
             metrics_store.record_error()
             log.error(f"Chat endpoint error: {exc}", exc_info=True)
@@ -157,13 +217,91 @@ async def chat(req: ChatRequest) -> ChatResponse:
         duration = round(time.perf_counter() - t0, 3)
         tool_calls_made = metrics_store.total_tool_calls - tool_calls_before
         metrics_store.record_request(latency=duration)
+        session_id = _agent.st_memory.session_id
+        charts = list(getattr(_agent, "last_charts", []) or [])
+
+        try:
+            report.append_entry(session_id, req.query, response, charts, dataset_name)
+        except Exception as exc:  # the report log is a convenience; never fail the answer
+            log.warning(f"Could not update session report: {exc}")
 
         return ChatResponse(
             response=response,
-            session_id=_agent.st_memory.session_id,
+            session_id=session_id,
             duration_seconds=duration,
             tool_calls_made=tool_calls_made,
+            charts=[f"/charts/{c}" for c in charts],
         )
+
+
+@app.post("/datasets", response_model=DatasetResponse, dependencies=[Depends(require_access_key)])
+async def upload_dataset(file: UploadFile = File(...)) -> DatasetResponse:
+    """
+    Upload a dataset (CSV, TSV, Excel, JSON or Parquet). Returns an instant
+    profile computed without the LLM: column types, statistics, missing
+    values, correlations, data-quality warnings and suggested questions.
+    """
+    name = _safe_filename(file.filename or "")
+    suffix = Path(name).suffix
+    if suffix not in profiler.SUPPORTED_DATASET_EXTENSIONS:
+        raise HTTPException(
+            status_code=415,
+            detail=f"Unsupported file type '{suffix or '?'}'. "
+                   f"Use one of: {', '.join(sorted(profiler.SUPPORTED_DATASET_EXTENSIONS))}",
+        )
+
+    dataset_id = uuid.uuid4().hex[:12]
+    folder = _dataset_dir(dataset_id)
+    folder.mkdir(parents=True, exist_ok=True)
+    path = (folder / name).resolve()
+
+    limit = cfg.MAX_UPLOAD_MB * 1024 * 1024
+    written = 0
+    try:
+        with path.open("wb") as out:
+            while chunk := await file.read(1024 * 1024):
+                written += len(chunk)
+                if written > limit:
+                    raise HTTPException(status_code=413, detail=f"File is larger than {cfg.MAX_UPLOAD_MB} MB")
+                out.write(chunk)
+        if written == 0:
+            raise HTTPException(status_code=400, detail="The file is empty")
+        try:
+            profile = await asyncio.to_thread(profiler.profile_file, path)
+        except Exception as exc:
+            raise HTTPException(status_code=422, detail=f"Could not read this file as a table: {exc}")
+    except HTTPException:
+        shutil.rmtree(folder, ignore_errors=True)
+        raise
+
+    meta = {"dataset_id": dataset_id, "name": name, "path": str(path), "profile": profile}
+    (folder / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
+    log.info(f"Dataset uploaded: {name} ({profile['rows']}×{profile['columns']}) → {dataset_id}")
+    return DatasetResponse(dataset_id=dataset_id, name=name, profile=profile)
+
+
+@app.get("/datasets/{dataset_id}", response_model=DatasetResponse, dependencies=[Depends(require_access_key)])
+async def get_dataset(dataset_id: str) -> DatasetResponse:
+    """Profile of a previously uploaded dataset."""
+    meta = _load_dataset_meta(dataset_id)
+    return DatasetResponse(dataset_id=dataset_id, name=meta["name"], profile=meta["profile"])
+
+
+@app.get(
+    "/sessions/{session_id}/report",
+    response_class=PlainTextResponse,
+    dependencies=[Depends(require_access_key)],
+)
+async def session_report(session_id: str, request: Request) -> PlainTextResponse:
+    """Markdown report of every question, answer and chart in a session."""
+    if not report.is_valid_session_id(session_id):
+        raise HTTPException(status_code=400, detail="Invalid session id")
+    markdown = report.render_markdown(session_id, base_url=str(request.base_url))
+    return PlainTextResponse(
+        markdown,
+        media_type="text/markdown; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="analysis-report-{session_id}.md"'},
+    )
 
 
 @app.get("/health", response_model=HealthResponse)

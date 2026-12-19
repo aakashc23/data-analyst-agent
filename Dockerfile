@@ -36,7 +36,7 @@ COPY --from=builder /usr/local/bin /usr/local/bin
 COPY . .
 
 # Create data directories
-RUN mkdir -p data/sessions data/chroma_store
+RUN mkdir -p data/sessions data/chroma_store data/uploads data/charts
 
 # Pre-download the embedding model so the first query doesn't block
 RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('all-MiniLM-L6-v2')" || true

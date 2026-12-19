@@ -10,31 +10,53 @@ pinned: false
 
 # 🔬 Data Analyst Agent
 
-> Based on [ibtihel85/Data-Analyst-Agent](https://github.com/ibtihel85/Data-Analyst-Agent),
-> extended with cloud LLM support, a browser chat UI, access-key protection
-> and one-command deployment (see [What's new](#whats-new-in-this-version)).
+> Based on [ibtihel85/Data-Analyst-Agent](https://github.com/ibtihel85/Data-Analyst-Agent).
+> This version turns the CLI/API agent into a **web app you can upload your own data to**:
+> instant dataset profiling, charts in the chat, downloadable reports, cloud LLM support
+> and one-command deployment (see [how it differs](#how-this-project-differs-from-the-original)).
 
-A **CPU-only, open-source** data analyst agent that runs fully locally or in the cloud, powered by:
-- **Ollama** for local LLM inference (no cloud, no API keys), **or any OpenAI-compatible API** (Groq, OpenAI, OpenRouter) for cloud deployment
+Upload a CSV / Excel / JSON / Parquet file, get an instant profile of it, then ask questions
+in plain English. The agent writes and runs pandas code, draws charts and explains the results.
+
+![Instant dataset profile](docs/screenshots/profile.png)
+
+Built with:
+- **Ollama** for local LLM inference, **or any OpenAI-compatible API** (Groq, OpenAI, OpenRouter) in the cloud
 - **MCP (Model Context Protocol)** for structured tool calling
 - **ChromaDB + sentence-transformers** for semantic memory and RAG
-- **FastAPI** REST API so the agent is usable as a service
+- **FastAPI** REST API + a dependency-free browser UI
 - **pandas / matplotlib / DuckDB** for data analysis
 
 ---
 
-## What's new in this version
+## How this project differs from the original
 
-| Feature | Details |
-|---------|---------|
-| ☁️ **Cloud LLM provider** | `LLM_PROVIDER=openai` runs the agent on any OpenAI-compatible API (Groq's free tier works), so it can be deployed without a local Ollama server. Includes retries for rate limits and cleanup of orphaned tool messages. |
-| 💬 **Browser chat UI** | Open `/` for a chat page with sessions, example prompts and dark mode. |
-| 🔐 **Access key** | Set `APP_ACCESS_KEY` and `/chat` + `/memory` require an `X-Access-Key` header. Essential on a public deployment because the agent can run Python. |
-| 👥 **Separate conversations** | Each API caller gets its own session instead of sharing one conversation; requests are serialised so sessions never mix. |
-| 📥 **`ingest.py`** | Document ingestion CLI (txt, md, csv, pdf) referenced by the original docs but missing from the code. |
-| 🚀 **Deploy-ready Docker image** | Honours `$PORT`, runs as a non-root user (Hugging Face Spaces, Render, Railway). |
-| 🛠 **Fixes** | Dependency pins that broke `mcp` imports, tool-call metrics not being persisted, and a long-term memory failure no longer discards a finished answer. |
-| ✅ **Tests** | `tests/test_cloud_and_api.py` covers the new client, provider switch, UI route, access key and sessions. |
+| | Original | This project |
+|---|---|---|
+| **Interface** | Terminal CLI + JSON API | Browser app: chat, drag-and-drop upload, dark mode |
+| **Your own data** | Agent must find files on the server's disk | ⭐ Upload CSV, TSV, Excel, JSON or Parquet (size-limited, sanitised) |
+| **Dataset profiling** | — | ⭐ Instant profile **without the LLM**: column types, stats, missing values, correlations |
+| **Data-quality checks** | — | ⭐ Flags duplicates, empty / constant columns, ID-like columns, extreme outliers, near-identical columns |
+| **Suggested questions** | — | ⭐ Generated from the schema (metric × category, trend over time, correlations), one click to ask |
+| **Schema-aware answers** | LLM guesses column names | ⭐ The dataset's schema and exact loader line are given to the LLM with every question |
+| **Charts** | Saved to a temp folder nobody sees | ⭐ Captured automatically, even figures the model forgot to save, and shown in the chat |
+| **Reports** | — | ⭐ One-click Markdown report of every question, answer and chart in the session |
+| **LLM** | Local Ollama only (8 GB+ RAM) | Ollama **or** any OpenAI-compatible API (Groq free tier) |
+| **Security** | Open API that runs Python | Access key, per-user sessions, path-traversal-safe IDs and filenames |
+| **Deployment** | Docker Compose on your own machine | Free Hugging Face Spaces guide; image honours `$PORT` and runs as non-root |
+| **Reliability** | Broken `mcp` import with current pydantic; missing `ingest.py` that its tests import; tool metrics not saved | All fixed |
+| **Tests** | 46 | 80 (new: cloud client, API, uploads, profiler, chart capture, reports) |
+
+⭐ = feature unique to this project.
+
+### Typical flow
+
+1. **Upload** `sales.xlsx` → instant profile: 5 columns, 3 duplicate rows, 1 outlier in `revenue`.
+2. Click the suggestion **“Compare the average revenue across region and plot it as a bar chart.”**
+3. The agent writes pandas code against the real file, runs it in the sandbox and replies with the numbers and the chart.
+4. Click **Download report** to get a Markdown write-up of the whole session.
+
+![Answer with a chart](docs/screenshots/chart.png)
 
 ---
 
@@ -79,15 +101,15 @@ User Query  (CLI  or  POST /chat)
 ```
 local-data-analyst/
 ├── orchestrator.py          ← main CLI entry point / agent loop
-├── api.py                   ← FastAPI REST API + web UI route
+├── api.py                   ← FastAPI REST API: chat, uploads, reports, charts, UI
 ├── ingest.py                ← document ingestion CLI for RAG
 ├── static/
-│   └── index.html           ← browser chat UI
+│   └── index.html           ← browser app (chat, upload, profile card, charts)
 ├── config.py                ← all settings (reads .env)
 ├── requirements.txt
 ├── .env.example
-├── Dockerfile               ← production container (NEW)
-├── docker-compose.yml       ← Ollama + agent in one command (NEW)
+├── Dockerfile               ← production container
+├── docker-compose.yml       ← Ollama + agent in one command
 │
 ├── llm/
 │   ├── __init__.py          ← get_llm_client(): picks provider from LLM_PROVIDER
@@ -113,8 +135,10 @@ local-data-analyst/
 │
 ├── utils/
 │   ├── intent_classifier.py ← regex-based pre-routing
+│   ├── profiler.py          ← instant dataset profiling + data-quality checks
+│   ├── report.py            ← per-session analysis log + Markdown export
 │   ├── logger.py            ← Rich-based logger
-│   └── metrics.py           ← in-process latency + usage metrics (NEW)
+│   └── metrics.py           ← in-process latency + usage metrics
 │
 ├── data/
 │   ├── chroma_store/        ← ChromaDB persisted here (auto-created)
@@ -227,7 +251,11 @@ docker compose run --rm agent python tests/eval_suite.py
 | Method | Path | Description |
 |--------|------|-------------|
 | `GET` | `/` | Browser chat UI |
-| `POST` | `/chat` | Run a query through the full agent loop |
+| `POST` | `/chat` | Run a query through the full agent loop; pass `dataset_id` to analyse an upload. Returns `charts` URLs |
+| `POST` | `/datasets` | Upload a dataset (multipart `file`), returns `dataset_id` + instant profile |
+| `GET` | `/datasets/{id}` | Profile of an uploaded dataset |
+| `GET` | `/sessions/{id}/report` | Markdown report of a session |
+| `GET` | `/charts/{file}` | Chart images created by the agent |
 | `GET` | `/health` | Liveness + LLM status |
 | `GET` | `/memory/search?q=...` | Semantic search over long-term memory |
 | `GET` | `/metrics` | Latency + usage statistics |
@@ -247,8 +275,24 @@ curl -X POST http://localhost:8000/chat \
   "response": "The mean of [10, 20, 30] is 20.0.",
   "session_id": "a1b2c3d4",
   "duration_seconds": 4.231,
-  "tool_calls_made": 1
+  "tool_calls_made": 1,
+  "charts": []
 }
+```
+
+### Example: upload a dataset, then ask about it
+
+```bash
+curl -X POST http://localhost:8000/datasets \
+  -H "X-Access-Key: $APP_ACCESS_KEY" \
+  -F "file=@sales.csv"
+# → {"dataset_id": "3f9c0a1b2c4d", "name": "sales.csv", "profile": {"rows": 203, ...}}
+
+curl -X POST http://localhost:8000/chat \
+  -H "Content-Type: application/json" \
+  -H "X-Access-Key: $APP_ACCESS_KEY" \
+  -d '{"query": "Plot average revenue by region", "dataset_id": "3f9c0a1b2c4d"}'
+# → {"response": "...", "charts": ["/charts/6224c0a3….png"], ...}
 ```
 
 ---
@@ -327,7 +371,7 @@ The agent will call `vector_search` to retrieve relevant chunks before answering
 
 ```bash
 # Unit tests (no Ollama required)
-pytest tests/test_tools.py tests/test_additions.py tests/test_cloud_and_api.py -v
+pytest tests/ -v
 
 # Integration eval (requires Ollama running)
 python tests/eval_suite.py

@@ -46,7 +46,7 @@ CSV files, PDFs, web pages, and databases using Python.
 
 Guidelines:
 - Always use the available tools to gather data before drawing conclusions.
-- When writing code_exec scripts, prefer pandas for tabular data and matplotlib (Agg backend) for charts. Save chart files using a path returned by tempfile.mkdtemp() — never hardcode /tmp/ .
+- When writing code_exec scripts, prefer pandas for tabular data and matplotlib (Agg backend) for charts. Save charts with plt.savefig('/tmp/<name>.png'); every chart is captured and shown to the user automatically, so never paste file paths into your answer. Give charts a title and labelled axes.
 - Be concise and precise in your final answers.
 - If a tool returns an error, ALWAYS retry with corrected parameters or switch
   to code_exec as a fallback. Never give up after one failure.
@@ -64,12 +64,24 @@ Available tools: file_search, pdf_read, web_scrape, vector_search, code_exec.
 """
 
 
+def _charts_in(tool_result: str) -> list[str]:
+    """Chart file names reported by a tool result (code_exec adds a 'charts' list)."""
+    try:
+        data = json.loads(tool_result)
+    except (TypeError, ValueError):
+        return []
+    charts = data.get("charts") if isinstance(data, dict) else None
+    return [c for c in charts if isinstance(c, str)] if isinstance(charts, list) else []
+
+
 class DataAnalystAgent:
     def __init__(self) -> None:
         self.llm = get_llm_client()
         self.dispatcher = MCPDispatcher()
         self.lt_memory = LongTermMemory()
         self.st_memory = ShortTermMemory()
+        # Chart file names produced while answering the latest query
+        self.last_charts: list[str] = []
 
         # Seed the conversation with the system prompt
         self.st_memory.add("system", SYSTEM_PROMPT)
@@ -121,14 +133,20 @@ class DataAnalystAgent:
 
     # ── Agent loop ────────────────────────────────────────────────────────
 
-    async def run_query(self, user_query: str) -> str:
+    async def run_query(self, user_query: str, context: str | None = None) -> str:
         """
         Full agent loop for a single user query.
-        Returns the final assistant response text.
+        *context* is optional extra information for the LLM (e.g. the schema
+        of an uploaded dataset). Returns the final assistant response text;
+        charts created along the way are listed in self.last_charts.
         """
+        self.last_charts = []
+
         # 1. Pre-routing
         console.print("[cyan]Classifying intent…[/cyan]")
         pre_context = await self._pre_route(user_query)
+        if context:
+            pre_context = f"{context}\n\n{pre_context}" if pre_context else context
 
         # 2. Add user message (with optional pre-context injected)
         full_query = user_query
@@ -178,6 +196,7 @@ class DataAnalystAgent:
                 )
                 result_text = await self._run_tool(tc.name, tc.arguments)
                 metrics_store.record_tool_call()
+                self.last_charts.extend(_charts_in(result_text))
                 self.st_memory.add_tool_result(
                     tool_call_id=tc.id,
                     content=result_text,
