@@ -18,7 +18,7 @@ pinned: false
 Upload a CSV / Excel / JSON / Parquet file, get an instant profile of it, then ask questions
 in plain English. The agent writes and runs pandas code, draws charts and explains the results.
 
-![Instant dataset profile](docs/screenshots/profile.png)
+![Welcome screen](docs/screenshots/welcome.png)
 
 Built with:
 - **Ollama** for local LLM inference, **or any OpenAI-compatible API** (Groq, OpenAI, OpenRouter) in the cloud
@@ -33,7 +33,10 @@ Built with:
 
 | | Original | This project |
 |---|---|---|
-| **Interface** | Terminal CLI + JSON API | Browser app: chat, drag-and-drop upload, dark mode |
+| **Interface** | Terminal CLI + JSON API | Browser app: sidebar with dataset + recent chats, drag-and-drop upload, light/dark theme, works on phones |
+| **Answers** | Plain text | Rendered Markdown (tables, lists, headings, code with copy buttons), sanitised against injected HTML |
+| **Try it instantly** | Needs your own files on the server | ⭐ One-click sample dataset (600 retail orders with planted data issues) |
+| **Conversation history** | Lost when the CLI exits | Restored after a page reload; recent chats in the sidebar |
 | **Your own data** | Agent must find files on the server's disk | ⭐ Upload CSV, TSV, Excel, JSON or Parquet (size-limited, sanitised) |
 | **Dataset profiling** | — | ⭐ Instant profile **without the LLM**: column types, stats, missing values, correlations |
 | **Data-quality checks** | — | ⭐ Flags duplicates, empty / constant columns, ID-like columns, extreme outliers, near-identical columns |
@@ -45,14 +48,17 @@ Built with:
 | **Security** | Open API that runs Python | Access key, per-user sessions, path-traversal-safe IDs and filenames |
 | **Deployment** | Docker Compose on your own machine | Free Hugging Face Spaces guide; image honours `$PORT` and runs as non-root |
 | **Reliability** | Broken `mcp` import with current pydantic; missing `ingest.py` that its tests import; tool metrics not saved | All fixed |
-| **Tests** | 46 | 80 (new: cloud client, API, uploads, profiler, chart capture, reports) |
+| **Tests** | 46 | 86 (new: cloud client, API, uploads, profiler, chart capture, reports, history, sample data) |
 
 ⭐ = feature unique to this project.
 
 ### Typical flow
 
-1. **Upload** `sales.xlsx` → instant profile: 5 columns, 3 duplicate rows, 1 outlier in `revenue`.
-2. Click the suggestion **“Compare the average revenue across region and plot it as a bar chart.”**
+1. **Upload** a file or click **Try the sample dataset** → instant profile: 12 columns, 3 duplicate rows, a mistyped price flagged as an outlier.
+
+   ![Instant dataset profile](docs/screenshots/profile.png)
+
+2. Click the suggestion **“Compare the total revenue across region and plot it as a bar chart.”**
 3. The agent writes pandas code against the real file, runs it in the sandbox and replies with the numbers and the chart.
 4. Click **Download report** to get a Markdown write-up of the whole session.
 
@@ -104,7 +110,12 @@ local-data-analyst/
 ├── api.py                   ← FastAPI REST API: chat, uploads, reports, charts, UI
 ├── ingest.py                ← document ingestion CLI for RAG
 ├── static/
-│   └── index.html           ← browser app (chat, upload, profile card, charts)
+│   ├── index.html           ← browser app shell
+│   ├── app.js               ← chat, uploads, profile card, charts, history, theme
+│   ├── markdown.js          ← safe Markdown renderer for answers
+│   └── styles.css
+├── sample_data/
+│   └── retail_sales.csv     ← demo dataset (built by scripts/make_sample_data.py)
 ├── config.py                ← all settings (reads .env)
 ├── requirements.txt
 ├── .env.example
@@ -253,7 +264,9 @@ docker compose run --rm agent python tests/eval_suite.py
 | `GET` | `/` | Browser chat UI |
 | `POST` | `/chat` | Run a query through the full agent loop; pass `dataset_id` to analyse an upload. Returns `charts` URLs |
 | `POST` | `/datasets` | Upload a dataset (multipart `file`), returns `dataset_id` + instant profile |
+| `POST` | `/datasets/sample` | Load the bundled demo dataset |
 | `GET` | `/datasets/{id}` | Profile of an uploaded dataset |
+| `GET` | `/sessions/{id}/history` | Questions, answers and charts of a session (JSON) |
 | `GET` | `/sessions/{id}/report` | Markdown report of a session |
 | `GET` | `/charts/{file}` | Chart images created by the agent |
 | `GET` | `/health` | Liveness + LLM status |

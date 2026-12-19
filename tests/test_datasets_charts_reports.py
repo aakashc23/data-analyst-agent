@@ -275,3 +275,66 @@ class TestDatasetAPI:
         assert self._upload(client, sales_df).status_code == 401
         assert client.get("/sessions/abc/report").status_code == 401
         assert client.get("/datasets/0123456789ab").status_code == 401
+
+
+# ── Sample dataset, history, static assets ────────────────────────────────────
+
+class TestSampleHistoryStatic:
+    def test_sample_dataset(self, client):
+        r = client.post("/datasets/sample")
+        assert r.status_code == 200, r.text
+        body = r.json()
+        assert body["name"] == "retail_sales.csv"
+        p = body["profile"]
+        assert p["rows"] == 603 and p["columns"] == 12
+        assert any("duplicate" in w for w in p["warnings"])
+        assert p["suggested_questions"][0].startswith("Compare the total revenue")
+        # The sample can be analysed like any upload
+        chat = client.post("/chat", json={"query": "Revenue by region?", "dataset_id": body["dataset_id"]})
+        assert chat.status_code == 200
+        assert "retail_sales.csv" in client.seen["context"]
+
+    def test_history_round_trip(self, client):
+        first = client.post("/chat", json={"query": "First question"}).json()
+        sid = first["session_id"]
+        client.post("/chat", json={"query": "Second question", "session_id": sid})
+        hist = client.get(f"/sessions/{sid}/history")
+        assert hist.status_code == 200
+        entries = hist.json()
+        assert [e["question"] for e in entries] == ["First question", "Second question"]
+        assert entries[0]["answer"] == "answer to: First question"
+        assert entries[0]["charts"] == ["/charts/abc123.png"]
+
+    def test_history_unknown_and_invalid(self, client):
+        assert client.get("/sessions/doesnotexist/history").json() == []
+        assert client.get("/sessions/bad.id/history").status_code == 400
+
+    def test_history_and_sample_need_key(self, client, monkeypatch):
+        from config import cfg
+
+        monkeypatch.setattr(cfg, "APP_ACCESS_KEY", "k")
+        assert client.post("/datasets/sample").status_code == 401
+        assert client.get("/sessions/abc/history").status_code == 401
+
+    def test_static_assets_served(self, client):
+        page = client.get("/").text
+        for asset in ("/static/styles.css", "/static/app.js", "/static/markdown.js"):
+            assert asset in page
+            r = client.get(asset)
+            assert r.status_code == 200 and len(r.content) > 1000
+
+
+class TestSuggestedQuestions:
+    def test_prefers_business_metric(self):
+        from utils.profiler import _suggested_questions
+
+        cols = [
+            {"name": "region", "kind": "categorical", "unique": 4},
+            {"name": "units", "kind": "numeric", "unique": 20},
+            {"name": "revenue", "kind": "numeric", "unique": 90},
+            {"name": "rating", "kind": "numeric", "unique": 30},
+            {"name": "returned", "kind": "boolean", "unique": 2},
+        ]
+        qs = _suggested_questions(cols, [])
+        assert qs[0] == "Compare the total revenue across region and plot it as a bar chart."
+        assert any("returned = True" in q for q in qs)

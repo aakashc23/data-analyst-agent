@@ -2,356 +2,141 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Data Analyst Agent</title>
-<style>
-  :root {
-    --bg: #f6f7f9; --panel: #ffffff; --text: #1d2330; --muted: #6b7280;
-    --border: #e3e6eb; --accent: #2f6fde; --user: #e8f0fe; --error: #c62828;
-    --warn-bg: #fff6e0; --warn: #8a5a00; --chip: #eef2f7;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #12151b; --panel: #1b1f27; --text: #e6e8ec; --muted: #9aa1ad;
-      --border: #2b313c; --accent: #6b9cff; --user: #22304a; --error: #ff7b7b;
-      --warn-bg: #3a2f14; --warn: #f2c66d; --chip: #262c37;
-    }
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
-    background: var(--bg); color: var(--text);
-    display: flex; flex-direction: column; height: 100vh;
-  }
-  header {
-    display: flex; align-items: center; gap: 10px; padding: 12px 20px;
-    border-bottom: 1px solid var(--border); background: var(--panel); flex-wrap: wrap;
-  }
-  header h1 { font-size: 17px; margin: 0; }
-  #status { font-size: 13px; color: var(--muted); margin-left: auto; }
-  header button { font-size: 13px; }
-  main { flex: 1; overflow-y: auto; padding: 20px; }
-  .wrap { max-width: 860px; margin: 0 auto; }
-  .msg {
-    padding: 12px 16px; border-radius: 10px; margin: 0 0 12px;
-    background: var(--panel); border: 1px solid var(--border); overflow-wrap: anywhere;
-  }
-  .msg.user { background: var(--user); border-color: transparent; margin-left: 15%; }
-  .msg.error { color: var(--error); }
-  .msg .meta { font-size: 12px; color: var(--muted); margin-top: 8px; }
-  .msg pre {
-    background: var(--bg); border: 1px solid var(--border); border-radius: 6px;
-    padding: 10px; overflow-x: auto; font-size: 13px;
-  }
-  .msg code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; }
-  .charts { display: grid; gap: 10px; margin-top: 10px; }
-  .charts img {
-    width: 100%; max-width: 640px; border-radius: 8px; border: 1px solid var(--border); background: #fff; cursor: zoom-in;
-  }
-  .empty { color: var(--muted); text-align: center; margin-top: 10vh; }
-  .examples { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 16px; }
-  .examples button, .suggest button { font-size: 13px; text-align: left; }
-  /* Dataset profile card */
-  .profile h3 { margin: 0 0 4px; font-size: 16px; }
-  .stats { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
-  .stat { background: var(--chip); border-radius: 8px; padding: 6px 12px; }
-  .stat b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
-  .stat span { font-size: 12px; color: var(--muted); }
-  table { border-collapse: collapse; width: 100%; font-size: 13px; }
-  th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
-  th { color: var(--muted); font-weight: 600; }
-  td.num { text-align: right; font-variant-numeric: tabular-nums; }
-  .table-scroll { overflow-x: auto; margin: 8px 0; }
-  .kind { font-size: 11px; padding: 1px 6px; border-radius: 4px; background: var(--chip); color: var(--muted); }
-  .warnings { background: var(--warn-bg); color: var(--warn); border-radius: 8px; padding: 8px 12px; margin: 10px 0; font-size: 13px; }
-  .warnings ul { margin: 4px 0 0; padding-left: 18px; }
-  .suggest { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
-  details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-top: 8px; }
-  /* Composer */
-  #datasetBar {
-    display: none; align-items: center; gap: 8px; padding: 8px 20px 0;
-    background: var(--panel); font-size: 13px; color: var(--muted);
-  }
-  #datasetBar.on { display: flex; }
-  .chip { background: var(--chip); color: var(--text); border-radius: 999px; padding: 3px 10px; }
-  .chip button { border: 0; background: none; padding: 0 0 0 6px; color: var(--muted); }
-  form {
-    display: flex; gap: 10px; padding: 12px 20px 14px; background: var(--panel);
-  }
-  .composer { border-top: 1px solid var(--border); }
-  textarea {
-    flex: 1; resize: none; height: 48px; padding: 12px; border-radius: 8px;
-    border: 1px solid var(--border); background: var(--bg); color: var(--text); font: inherit;
-  }
-  button {
-    border: 1px solid var(--border); background: var(--panel); color: var(--text);
-    border-radius: 8px; padding: 6px 12px; cursor: pointer; font: inherit;
-  }
-  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; padding: 0 20px; }
-  button:disabled { opacity: .6; cursor: default; }
-  body.dragging main { outline: 3px dashed var(--accent); outline-offset: -12px; }
-</style>
+<meta name="description" content="Upload a dataset and ask questions in plain English. An AI agent writes and runs Python, draws charts and explains the results.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236366f1'/%3E%3Cpath d='M9 22V15M16 22V10M23 22v-5' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>
+  // Apply the saved theme before first paint to avoid a flash
+  (function () {
+    var t = localStorage.getItem("daa_theme");
+    if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
+<link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
-<header>
-  <h1>Data Analyst Agent</h1>
-  <span id="status">Checking…</span>
-  <button id="reportBtn" type="button" title="Download this conversation as a Markdown report">Download report</button>
-  <button id="newChat" type="button">New chat</button>
-  <button id="keyBtn" type="button" hidden>Access key</button>
-</header>
 
-<main><div class="wrap" id="log">
-  <div class="empty" id="empty">
-    <p><strong>Upload a dataset</strong> (CSV, Excel, JSON, Parquet) for an instant profile,
-    or just ask a question. The agent runs Python (pandas, matplotlib, DuckDB),
-    reads PDFs, scrapes web pages and draws charts.</p>
-    <p><button type="button" id="emptyUpload">Upload a dataset</button> or drop a file anywhere</p>
-    <div class="examples">
-      <button type="button">Compute the mean and standard deviation of [12, 18, 25, 31, 40]</button>
-      <button type="button">Generate 100 random sales rows with pandas and plot total revenue per region</button>
+<!-- Icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-logo" viewBox="0 0 24 24"><path d="M6 18v-5M12 18V7M18 18v-8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-table" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M9.5 10v9.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" fill="currentColor"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" fill="currentColor"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5m0 0l-6 6m6-6l6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24"><path d="M20 11.5l-7.8 7.8a5 5 0 0 1-7.1-7.1L13 4.4a3.3 3.3 0 0 1 4.7 4.7l-7.9 7.8a1.7 1.7 0 0 1-2.4-2.4l7.2-7.1" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="1.9"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 12l9-9m-4 4l3 3m-5-1l2 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4l9 16H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4M12 17.2v.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+</svg>
+
+<div class="app">
+  <!-- ── Sidebar ───────────────────────────────────────────────────── -->
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar">
+    <div class="brand">
+      <div class="brand-mark"><svg width="20" height="20"><use href="#i-logo"/></svg></div>
+      <div>
+        <div class="brand-name">Data Analyst Agent</div>
+        <div class="brand-sub">Ask your data anything</div>
+      </div>
     </div>
-  </div>
-</div></main>
 
-<div class="composer">
-  <div id="datasetBar">Analysing <span class="chip" id="datasetChip"></span></div>
-  <form id="form">
-    <input type="file" id="fileInput" accept=".csv,.tsv,.xlsx,.xls,.json,.parquet" hidden>
-    <button type="button" id="uploadBtn" title="Upload a dataset">Upload</button>
-    <textarea id="input" placeholder="Ask the agent… (Enter to send, Shift+Enter for a new line)" required></textarea>
-    <button class="primary" id="send" type="submit">Send</button>
+    <button class="btn new-chat" id="newChat" type="button">
+      <svg width="16" height="16"><use href="#i-plus"/></svg> New analysis
+    </button>
+
+    <section class="side-section">
+      <div class="side-label">Dataset</div>
+      <div id="datasetSlot"></div>
+    </section>
+
+    <section class="side-section recent">
+      <div class="side-label">Recent</div>
+      <ul class="recent-list" id="recentList"></ul>
+    </section>
+
+    <div class="side-footer">
+      <div class="status" title="Language model status">
+        <span class="dot" id="statusDot"></span><span id="statusText">Connecting…</span>
+      </div>
+      <button class="icon-btn" id="keyBtn" type="button" title="Access key" hidden>
+        <svg width="18" height="18"><use href="#i-key"/></svg><span class="sr-only">Access key</span>
+      </button>
+      <button class="icon-btn" id="themeBtn" type="button" title="Toggle light / dark">
+        <svg width="18" height="18"><use href="#i-moon"/></svg><span class="sr-only">Toggle theme</span>
+      </button>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <!-- ── Main ──────────────────────────────────────────────────────── -->
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn" type="button" title="Menu">
+        <svg width="20" height="20"><use href="#i-menu"/></svg><span class="sr-only">Open menu</span>
+      </button>
+      <div class="topbar-title" id="chatTitle">New analysis</div>
+      <button class="btn btn-ghost btn-sm" id="reportBtn" type="button" title="Download this conversation as a Markdown report">
+        <svg width="16" height="16"><use href="#i-download"/></svg> Report
+      </button>
+    </header>
+
+    <div class="messages" id="messages">
+      <div class="thread" id="thread"></div>
+    </div>
+
+    <div class="composer-wrap">
+      <form class="composer" id="composer">
+        <div class="composer-chip" id="composerChip"></div>
+        <div class="composer-row">
+          <input type="file" id="fileInput" accept=".csv,.tsv,.xlsx,.xls,.json,.parquet" hidden>
+          <button class="icon-btn" id="attachBtn" type="button" title="Upload a dataset">
+            <svg width="20" height="20"><use href="#i-clip"/></svg><span class="sr-only">Upload a dataset</span>
+          </button>
+          <textarea id="input" rows="1" placeholder="Ask a question about your data…" aria-label="Message"></textarea>
+          <button class="send-btn" id="sendBtn" type="submit" title="Send" disabled>
+            <svg width="18" height="18"><use href="#i-send"/></svg><span class="sr-only">Send</span>
+          </button>
+        </div>
+      </form>
+      <div class="composer-hint">Enter to send<span class="long"> · Shift + Enter for a new line · The agent runs real Python on your data</span></div>
+    </div>
+  </main>
+</div>
+
+<!-- Access key dialog -->
+<div class="modal" id="keyModal" role="dialog" aria-modal="true" aria-labelledby="keyTitle">
+  <form class="modal-box" id="keyForm">
+    <h2 id="keyTitle">Access key required</h2>
+    <p>This agent is protected because it can run code on the server. Enter the access key you were given.</p>
+    <input type="password" id="keyInput" placeholder="Access key" autocomplete="current-password" required>
+    <div class="modal-actions">
+      <button class="btn" type="button" id="keyCancel">Cancel</button>
+      <button class="btn btn-primary" type="submit">Save</button>
+    </div>
   </form>
 </div>
 
-<script>
-const log = document.getElementById("log");
-const input = document.getElementById("input");
-const send = document.getElementById("send");
-const statusEl = document.getElementById("status");
-const keyBtn = document.getElementById("keyBtn");
-const fileInput = document.getElementById("fileInput");
+<!-- Chart viewer -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Chart">
+  <img id="lightboxImg" alt="Chart">
+  <div class="lightbox-bar">
+    <a class="btn" id="lightboxDownload" download><svg width="16" height="16"><use href="#i-download"/></svg> Download PNG</a>
+    <button class="btn" type="button" id="lightboxClose"><svg width="16" height="16"><use href="#i-x"/></svg> Close</button>
+  </div>
+</div>
 
-let sessionId = localStorage.getItem("daa_session") || null;
-let accessKey = localStorage.getItem("daa_key") || "";
-let dataset = JSON.parse(localStorage.getItem("daa_dataset") || "null"); // {id, name}
+<div class="toasts" id="toasts" aria-live="polite"></div>
 
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-}
-
-// Small, safe markdown renderer: code blocks, inline code, bold, line breaks.
-function renderMarkdown(text) {
-  const parts = text.split(/```[\w-]*\n?/);
-  return parts.map((part, i) => {
-    const safe = escapeHtml(part);
-    if (i % 2 === 1) return `<pre><code>${safe}</code></pre>`;
-    return safe
-      .replace(/`([^`]+)`/g, "<code>$1</code>")
-      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
-      .replace(/\n/g, "<br>");
-  }).join("");
-}
-
-function addMessage(role, html, meta) {
-  document.getElementById("empty")?.remove();
-  const div = document.createElement("div");
-  div.className = "msg " + role;
-  div.innerHTML = html + (meta ? `<div class="meta">${escapeHtml(meta)}</div>` : "");
-  log.appendChild(div);
-  div.scrollIntoView({ behavior: "smooth", block: "end" });
-  return div;
-}
-
-function headers(extra = {}) {
-  return { "X-Access-Key": accessKey, ...extra };
-}
-
-function askForKey() {
-  const k = prompt("Enter the access key for this agent:", accessKey);
-  if (k !== null) { accessKey = k.trim(); localStorage.setItem("daa_key", accessKey); }
-}
-
-function handleUnauthorized(pending) {
-  pending?.remove();
-  addMessage("error", "Wrong or missing access key. Click “Access key” to set it.");
-  keyBtn.hidden = false;
-}
-
-async function checkHealth() {
-  try {
-    const r = await fetch("/health");
-    const h = await r.json();
-    statusEl.textContent = `${h.model} · ${h.llm_reachable ? "online" : "LLM unreachable"}`;
-    keyBtn.hidden = !h.access_key_required;
-    if (h.access_key_required && !accessKey) askForKey();
-  } catch {
-    statusEl.textContent = "Server unreachable";
-  }
-}
-
-// ── Datasets ────────────────────────────────────────────────────────────────
-
-function setDataset(d) {
-  dataset = d;
-  if (d) localStorage.setItem("daa_dataset", JSON.stringify(d));
-  else localStorage.removeItem("daa_dataset");
-  const bar = document.getElementById("datasetBar");
-  bar.classList.toggle("on", !!d);
-  if (d) {
-    document.getElementById("datasetChip").innerHTML =
-      `${escapeHtml(d.name)}<button type="button" title="Stop using this dataset" id="clearDataset">✕</button>`;
-    document.getElementById("clearDataset").onclick = () => setDataset(null);
-  }
-}
-
-const fmt = v => (v === null || v === undefined) ? "" :
-  (typeof v === "number" ? v.toLocaleString(undefined, { maximumFractionDigits: 3 }) : escapeHtml(v));
-
-function renderProfile(name, p) {
-  const cols = p.column_profiles.map(c => {
-    const detail = c.kind === "numeric"
-      ? `mean ${fmt(c.mean)} · median ${fmt(c.median)} · ${fmt(c.min)} → ${fmt(c.max)}`
-      : c.kind === "datetime" ? `${fmt(c.min)} → ${fmt(c.max)}`
-      : (c.top_values || []).slice(0, 3).map(t => `${escapeHtml(t.value)} (${t.count})`).join(", ");
-    return `<tr><td>${escapeHtml(c.name)}</td><td><span class="kind">${c.kind}</span></td>
-      <td class="num">${c.missing_pct}%</td><td class="num">${c.unique.toLocaleString()}</td><td>${detail}</td></tr>`;
-  }).join("");
-
-  const corr = p.correlations.length
-    ? `<p><strong>Strongest correlations:</strong> ` +
-      p.correlations.slice(0, 3).map(c => `${escapeHtml(c.a)} ↔ ${escapeHtml(c.b)} (r = ${c.r})`).join(" · ") + `</p>`
-    : "";
-
-  const warn = p.warnings.length
-    ? `<div class="warnings"><strong>Data quality</strong><ul>${p.warnings.map(w => `<li>${escapeHtml(w)}</li>`).join("")}</ul></div>`
-    : "";
-
-  const previewCols = p.preview.length ? Object.keys(p.preview[0]) : [];
-  const preview = previewCols.length ? `<details><summary>Preview first ${p.preview.length} rows</summary>
-    <div class="table-scroll"><table><tr>${previewCols.map(c => `<th>${escapeHtml(c)}</th>`).join("")}</tr>
-    ${p.preview.map(r => `<tr>${previewCols.map(c => `<td>${escapeHtml(r[c])}</td>`).join("")}</tr>`).join("")}
-    </table></div></details>` : "";
-
-  const suggest = `<div class="suggest">${p.suggested_questions
-    .map(q => `<button type="button" data-q="${escapeHtml(q)}">${escapeHtml(q)}</button>`).join("")}</div>`;
-
-  const div = addMessage("agent profile", `
-    <h3>${escapeHtml(name)}</h3>
-    <div class="stats">
-      <div class="stat"><b>${p.rows.toLocaleString()}</b><span>rows</span></div>
-      <div class="stat"><b>${p.columns}</b><span>columns</span></div>
-      <div class="stat"><b>${p.missing_cells.toLocaleString()}</b><span>missing cells</span></div>
-      <div class="stat"><b>${p.duplicate_rows.toLocaleString()}</b><span>duplicate rows</span></div>
-    </div>
-    <div class="table-scroll"><table>
-      <tr><th>Column</th><th>Type</th><th>Missing</th><th>Unique</th><th>Summary</th></tr>${cols}
-    </table></div>
-    ${corr}${warn}${preview}
-    <p style="margin:12px 0 0"><strong>Try asking</strong></p>${suggest}`,
-    "Instant profile, computed without the LLM");
-  div.querySelectorAll(".suggest button").forEach(b => b.addEventListener("click", () => ask(b.dataset.q)));
-}
-
-async function upload(file) {
-  if (!file) return;
-  const pending = addMessage("user", `Uploading <strong>${escapeHtml(file.name)}</strong>…`);
-  const body = new FormData();
-  body.append("file", file);
-  try {
-    const r = await fetch("/datasets", { method: "POST", headers: headers(), body });
-    const data = await r.json().catch(() => ({}));
-    if (r.status === 401) return handleUnauthorized(pending);
-    if (!r.ok) throw new Error(data.detail || `HTTP ${r.status}`);
-    pending.innerHTML = `Uploaded <strong>${escapeHtml(data.name)}</strong>`;
-    setDataset({ id: data.dataset_id, name: data.name });
-    renderProfile(data.name, data.profile);
-  } catch (err) {
-    pending.remove();
-    addMessage("error", escapeHtml("Upload failed: " + err.message));
-  }
-}
-
-// ── Chat ────────────────────────────────────────────────────────────────────
-
-async function ask(query) {
-  addMessage("user", escapeHtml(query).replace(/\n/g, "<br>"));
-  const pending = addMessage("agent", "<em>Thinking…</em>");
-  send.disabled = true;
-  try {
-    const r = await fetch("/chat", {
-      method: "POST",
-      headers: headers({ "Content-Type": "application/json" }),
-      body: JSON.stringify({ query, session_id: sessionId, dataset_id: dataset?.id || null }),
-    });
-    const data = await r.json().catch(() => ({}));
-    if (r.status === 401) return handleUnauthorized(pending);
-    if (r.status === 404 && dataset) { setDataset(null); throw new Error("The dataset is gone from the server; upload it again."); }
-    if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : `HTTP ${r.status}`);
-    sessionId = data.session_id;
-    localStorage.setItem("daa_session", sessionId);
-    pending.remove();
-    const charts = (data.charts || []).length
-      ? `<div class="charts">${data.charts.map(u => `<a href="${escapeHtml(u)}" target="_blank" rel="noopener"><img src="${escapeHtml(u)}" alt="Chart created by the agent" loading="lazy"></a>`).join("")}</div>`
-      : "";
-    addMessage("agent", renderMarkdown(data.response || "(no answer)") + charts,
-      `${data.duration_seconds}s · ${data.tool_calls_made} tool call(s)` + (data.charts?.length ? ` · ${data.charts.length} chart(s)` : ""));
-  } catch (err) {
-    pending.remove();
-    addMessage("error", escapeHtml("Error: " + err.message));
-  } finally {
-    send.disabled = false;
-    input.focus();
-  }
-}
-
-async function downloadReport() {
-  if (!sessionId) { addMessage("error", "Ask at least one question before downloading a report."); return; }
-  const r = await fetch(`/sessions/${encodeURIComponent(sessionId)}/report`, { headers: headers() });
-  if (r.status === 401) return handleUnauthorized();
-  if (!r.ok) { addMessage("error", `Could not create the report (HTTP ${r.status}).`); return; }
-  const url = URL.createObjectURL(await r.blob());
-  const a = Object.assign(document.createElement("a"), { href: url, download: `analysis-report-${sessionId}.md` });
-  document.body.appendChild(a); a.click(); a.remove();
-  URL.revokeObjectURL(url);
-}
-
-// ── Wiring ──────────────────────────────────────────────────────────────────
-
-document.getElementById("form").addEventListener("submit", e => {
-  e.preventDefault();
-  const q = input.value.trim();
-  if (!q || send.disabled) return;
-  input.value = "";
-  ask(q);
-});
-input.addEventListener("keydown", e => {
-  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); document.getElementById("form").requestSubmit(); }
-});
-document.querySelectorAll(".examples button").forEach(b => b.addEventListener("click", () => ask(b.textContent)));
-document.getElementById("newChat").addEventListener("click", () => {
-  sessionId = null; localStorage.removeItem("daa_session"); setDataset(null); location.reload();
-});
-document.getElementById("reportBtn").addEventListener("click", downloadReport);
-keyBtn.addEventListener("click", askForKey);
-
-const pickFile = () => fileInput.click();
-document.getElementById("uploadBtn").addEventListener("click", pickFile);
-document.getElementById("emptyUpload").addEventListener("click", pickFile);
-fileInput.addEventListener("change", () => { upload(fileInput.files[0]); fileInput.value = ""; });
-
-// Drag & drop anywhere on the page
-let dragDepth = 0;
-window.addEventListener("dragenter", e => { e.preventDefault(); dragDepth++; document.body.classList.add("dragging"); });
-window.addEventListener("dragleave", () => { if (--dragDepth <= 0) { dragDepth = 0; document.body.classList.remove("dragging"); } });
-window.addEventListener("dragover", e => e.preventDefault());
-window.addEventListener("drop", e => {
-  e.preventDefault(); dragDepth = 0; document.body.classList.remove("dragging");
-  upload(e.dataTransfer.files[0]);
-});
-
-setDataset(dataset);
-checkHealth();
-</script>
+<script src="/static/markdown.js"></script>
+<script src="/static/app.js"></script>
 </body>
 </html>

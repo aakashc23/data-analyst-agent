@@ -1,0 +1,604 @@
+order_id,order_date,region,category,product,customer_segment,units,unit_price,discount,revenue,rating,returned
+ORD-10380,2024-01-02,South,Electronics,Monitor,Consumer,1,219.0,0.0,219.0,4.9,False
+ORD-10103,2024-01-03,North,Electronics,Headphones,Corporate,4,79.0,0.2,252.8,3.1,False
+ORD-10464,2024-01-03,North,Books,Data Science Handbook,Consumer,4,39.0,0.0,156.0,5.0,False
+ORD-10574,2024-01-03,North,Clothing,Jacket,Corporate,3,129.0,0.0,387.0,,False
+ORD-10302,2024-01-04,North,Books,Data Science Handbook,Small Business,1,39.0,0.0,39.0,4.0,False
+ORD-10409,2024-01-06,North,Home,Desk Lamp,Corporate,1,29.0,0.1,26.1,4.1,False
+ORD-10414,2024-01-07,North,Clothing,Hoodie,Consumer,5,45.0,0.1,202.5,3.9,False
+ORD-10477,2024-01-07,West,Electronics,Headphones,Consumer,2,79.0,0.0,158.0,5.0,False
+ORD-10232,2024-01-08,West,Home,Desk Lamp,Consumer,3,29.0,0.1,78.3,3.7,False
+ORD-10299,2024-01-08,North,Clothing,Hoodie,Small Business,5,45.0,0.0,225.0,4.7,False
+ORD-10539,2024-01-08,North,Home,Desk Lamp,Consumer,3,29.0,0.0,87.0,3.4,False
+ORD-10169,2024-01-09,West,Home,Desk Lamp,Small Business,6,29.0,0.0,174.0,3.1,False
+ORD-10271,2024-01-09,West,Clothing,Sneakers,Corporate,3,89.0,0.0,267.0,4.7,False
+ORD-10368,2024-01-09,South,Electronics,Webcam,Consumer,1,59.0,0.0,59.0,3.3,False
+ORD-10428,2024-01-10,East,Home,Desk Lamp,,2,29.0,0.2,46.4,4.7,False
+ORD-10453,2024-01-10,North,Home,Office Chair,Consumer,3,189.0,0.0,567.0,4.0,False
+ORD-10137,2024-01-12,South,Home,Office Chair,Corporate,1,189.0,0.0,189.0,4.1,False
+ORD-10384,2024-01-12,West,Clothing,Sneakers,Consumer,5,89.0,0.05,422.75,4.8,False
+ORD-10146,2024-01-13,West,Books,Data Science Handbook,Small Business,1,39.0,0.1,35.1,4.3,False
+ORD-10116,2024-01-14,East,Electronics,Keyboard,Small Business,4,49.0,0.0,196.0,3.4,False
+ORD-10327,2024-01-14,North,Electronics,Monitor,Consumer,3,219.0,0.0,657.0,4.5,False
+ORD-10055,2024-01-16,South,Home,Bookshelf,Consumer,6,99.0,0.0,594.0,4.5,False
+ORD-10249,2024-01-16,South,Home,Office Chair,Consumer,1,189.0,0.0,189.0,3.8,False
+ORD-10561,2024-01-16,South,Clothing,Jacket,Consumer,1,129.0,0.05,122.55,4.6,False
+ORD-10351,2024-01-17,North,Books,Data Science Handbook,Consumer,2,39.0,0.1,70.2,3.9,False
+ORD-10396,2024-01-17,West,Clothing,Hoodie,Corporate,5,45.0,0.1,202.5,4.7,False
+ORD-10573,2024-01-18,West,Home,Office Chair,Consumer,3,189.0,0.0,567.0,4.4,False
+ORD-10583,2024-01-19,West,Home,Office Chair,Consumer,4,189.0,0.0,756.0,5.0,False
+ORD-10545,2024-01-20,North,Books,Data Science Handbook,Consumer,1,39.0,0.05,37.05,4.8,True
+ORD-10541,2024-01-21,West,Clothing,Sneakers,Small Business,3,89.0,0.0,267.0,4.5,False
+ORD-10149,2024-01-22,North,Clothing,Hoodie,Consumer,2,45.0,0.2,72.0,3.8,False
+ORD-10035,2024-01-24,East,Clothing,Hoodie,Small Business,2,45.0,0.0,90.0,3.6,False
+ORD-10278,2024-01-24,East,Books,Data Science Handbook,Corporate,3,39.0,0.0,117.0,5.0,False
+ORD-10044,2024-01-25,East,Clothing,Jacket,Corporate,1,129.0,0.0,129.0,4.0,False
+ORD-10386,2024-01-25,South,Home,Desk Lamp,Consumer,1,29.0,0.05,27.55,4.6,False
+ORD-10517,2024-01-25,West,Home,Office Chair,Consumer,2,189.0,0.2,302.4,3.3,False
+ORD-10068,2024-01-28,North,Electronics,Headphones,Consumer,1,79.0,0.0,79.0,4.3,False
+ORD-10126,2024-01-29,South,Electronics,Keyboard,Small Business,1,49.0,0.05,46.55,3.5,False
+ORD-10216,2024-01-29,West,Electronics,Keyboard,Consumer,4,49.0,0.0,196.0,3.5,False
+ORD-10438,2024-01-30,North,Home,Office Chair,Consumer,5,189.0,0.0,945.0,3.1,False
+ORD-10245,2024-01-31,North,Home,Bookshelf,Consumer,2,99.0,0.05,188.1,4.0,False
+ORD-10279,2024-01-31,South,Electronics,Headphones,Corporate,2,79.0,0.0,158.0,4.8,False
+ORD-10430,2024-01-31,West,Electronics,Monitor,Corporate,4,219.0,0.0,876.0,3.4,False
+ORD-10006,2024-02-01,South,Home,Desk Lamp,,1,29.0,0.0,29.0,3.5,False
+ORD-10195,2024-02-01,North,Home,Desk Lamp,Consumer,4,29.0,0.05,110.2,4.7,True
+ORD-10000,2024-02-02,North,Clothing,Hoodie,Small Business,5,45.0,0.0,225.0,3.4,False
+ORD-10171,2024-02-02,West,Home,Bookshelf,Consumer,1,99.0,0.0,99.0,3.6,False
+ORD-10032,2024-02-03,North,Clothing,Sneakers,Small Business,4,89.0,0.0,356.0,3.7,False
+ORD-10132,2024-02-03,West,Clothing,Jacket,Consumer,3,129.0,0.05,367.65,3.5,False
+ORD-10358,2024-02-03,South,Home,Bookshelf,Small Business,4,99.0,0.05,376.2,3.5,False
+ORD-10009,2024-02-04,North,Electronics,Webcam,Consumer,5,59.0,0.05,280.25,3.4,False
+ORD-10242,2024-02-04,North,Clothing,Jacket,Consumer,3,129.0,0.0,387.0,3.3,False
+ORD-10375,2024-02-04,South,Home,Bookshelf,Corporate,3,99.0,0.2,237.6,2.3,False
+ORD-10580,2024-02-04,East,Home,Desk Lamp,Corporate,1,29.0,0.05,27.55,4.7,False
+ORD-10086,2024-02-05,North,Clothing,Sneakers,Consumer,3,89.0,0.0,267.0,3.6,False
+ORD-10217,2024-02-05,North,Clothing,Jacket,Consumer,4,129.0,0.1,464.4,3.9,True
+ORD-10587,2024-02-06,West,Electronics,Webcam,Corporate,2,59.0,0.2,94.4,4.3,False
+ORD-10257,2024-02-07,South,Home,Bookshelf,Consumer,1,99.0,0.05,94.05,3.4,False
+ORD-10579,2024-02-07,South,Home,Office Chair,Consumer,2,189.0,0.0,378.0,3.9,False
+ORD-10170,2024-02-08,West,Home,Bookshelf,Small Business,4,99.0,0.0,396.0,3.8,False
+ORD-10459,2024-02-08,South,Home,Bookshelf,Consumer,2,99.0,0.1,178.2,4.5,False
+ORD-10515,2024-02-08,South,Books,Data Science Handbook,Small Business,1,39.0,0.1,35.1,3.6,False
+ORD-10582,2024-02-08,West,Books,Statistics 101,Corporate,2,29.0,0.0,58.0,3.7,False
+ORD-10309,2024-02-09,West,Home,Desk Lamp,Consumer,1,29.0,0.0,29.0,3.5,True
+ORD-10321,2024-02-09,East,Home,Bookshelf,Small Business,2,99.0,0.0,198.0,3.1,False
+ORD-10479,2024-02-09,West,Books,Statistics 101,Small Business,3,29.0,0.2,69.6,4.2,False
+ORD-10119,2024-02-11,West,Books,Python Crash Course,Consumer,1,35.0,0.2,28.0,5.0,False
+ORD-10500,2024-02-11,East,Clothing,Hoodie,Small Business,5,45.0,0.0,225.0,5.0,False
+ORD-10364,2024-02-12,North,Electronics,Webcam,Corporate,2,59.0,0.0,118.0,4.3,False
+ORD-10537,2024-02-12,East,Books,Statistics 101,Small Business,5,29.0,0.0,145.0,4.1,False
+ORD-10197,2024-02-13,East,Clothing,Jacket,Consumer,4,129.0,0.05,490.2,4.5,False
+ORD-10312,2024-02-13,West,Books,Statistics 101,Consumer,1,29.0,0.2,23.2,4.3,False
+ORD-10496,2024-02-13,East,Electronics,Headphones,Corporate,1,79.0,0.0,79.0,5.0,False
+ORD-10385,2024-02-14,North,Electronics,Keyboard,Small Business,2,49.0,0.0,98.0,3.1,False
+ORD-10417,2024-02-14,West,Electronics,Webcam,Consumer,5,59.0,0.05,280.25,4.7,False
+ORD-10435,2024-02-15,East,Clothing,Jacket,Small Business,1,129.0,0.2,103.2,5.0,True
+ORD-10017,2024-02-16,South,Clothing,Hoodie,Corporate,1,2190.0,0.2,1752.0,4.7,False
+ORD-10156,2024-02-16,West,Books,Python Crash Course,Small Business,3,35.0,0.0,105.0,5.0,False
+ORD-10220,2024-02-16,West,Books,Data Science Handbook,Small Business,1,39.0,0.0,39.0,3.3,False
+ORD-10073,2024-02-17,North,Electronics,Webcam,Consumer,4,59.0,0.1,212.4,3.9,False
+ORD-10433,2024-02-17,East,Home,Desk Lamp,Consumer,2,29.0,0.05,55.1,3.9,False
+ORD-10413,2024-02-18,West,Books,Data Science Handbook,Consumer,1,39.0,0.05,37.05,3.9,False
+ORD-10442,2024-02-18,West,Books,Python Crash Course,Corporate,2,35.0,0.2,56.0,3.2,False
+ORD-10099,2024-02-21,West,Home,Office Chair,Consumer,4,189.0,0.0,756.0,2.9,False
+ORD-10117,2024-02-21,East,Clothing,Sneakers,Small Business,2,89.0,0.1,160.2,4.8,False
+ORD-10240,2024-02-21,North,Books,Data Science Handbook,Consumer,5,39.0,0.0,195.0,4.5,False
+ORD-10305,2024-02-21,South,Clothing,Hoodie,Consumer,1,45.0,0.05,42.75,5.0,False
+ORD-10328,2024-02-21,East,Home,Desk Lamp,Small Business,2,29.0,0.0,58.0,4.9,False
+ORD-10461,2024-02-21,West,Electronics,Webcam,Consumer,1,59.0,0.0,59.0,3.9,False
+ORD-10099,2024-02-21,West,Home,Office Chair,Consumer,4,189.0,0.0,756.0,2.9,False
+ORD-10255,2024-02-22,East,Electronics,Keyboard,Consumer,7,49.0,0.05,325.85,5.0,False
+ORD-10407,2024-02-22,South,Clothing,Jacket,Small Business,1,129.0,0.1,116.1,3.8,False
+ORD-10527,2024-02-22,South,Electronics,Headphones,Corporate,2,79.0,0.0,158.0,5.0,False
+ORD-10521,2024-02-23,West,Home,Desk Lamp,Consumer,5,29.0,0.1,130.5,4.0,False
+ORD-10456,2024-02-24,East,Electronics,Webcam,Consumer,5,59.0,0.1,265.5,4.7,False
+ORD-10181,2024-02-25,South,Electronics,Monitor,,4,219.0,0.0,876.0,2.7,False
+ORD-10272,2024-02-25,West,Home,Office Chair,Small Business,2,189.0,0.0,378.0,4.2,False
+ORD-10356,2024-02-25,West,Books,Python Crash Course,Consumer,1,35.0,0.1,31.5,2.9,False
+ORD-10389,2024-02-25,West,Home,Office Chair,Consumer,2,189.0,0.1,340.2,3.3,False
+ORD-10057,2024-02-26,West,Clothing,Sneakers,Consumer,2,89.0,0.0,178.0,3.9,False
+ORD-10532,2024-02-26,North,Home,Desk Lamp,Consumer,1,29.0,0.1,26.1,4.1,False
+ORD-10535,2024-02-26,North,Home,Office Chair,Consumer,6,189.0,0.0,1134.0,4.3,False
+ORD-10082,2024-02-28,North,Clothing,Hoodie,Small Business,1,45.0,0.1,40.5,5.0,False
+ORD-10177,2024-02-28,South,Clothing,Sneakers,Consumer,4,89.0,0.05,338.2,3.9,False
+ORD-10286,2024-02-28,North,Electronics,Monitor,Consumer,4,219.0,0.05,832.2,4.3,False
+ORD-10040,2024-03-01,South,Electronics,Keyboard,Consumer,5,49.0,0.0,245.0,4.9,True
+ORD-10167,2024-03-01,East,Books,Python Crash Course,Small Business,2,35.0,0.1,63.0,4.0,False
+ORD-10186,2024-03-01,South,Home,Bookshelf,Consumer,1,99.0,0.0,99.0,2.7,False
+ORD-10349,2024-03-01,West,Electronics,Webcam,Consumer,8,59.0,0.0,472.0,3.5,False
+ORD-10466,2024-03-01,South,Electronics,Monitor,Small Business,3,219.0,0.0,657.0,4.7,False
+ORD-10531,2024-03-01,East,Home,Bookshelf,Consumer,2,99.0,0.0,198.0,4.0,False
+ORD-10261,2024-03-03,West,Electronics,Monitor,Small Business,6,219.0,0.0,1314.0,4.5,False
+ORD-10258,2024-03-04,East,Home,Office Chair,Consumer,5,189.0,0.0,945.0,3.7,False
+ORD-10410,2024-03-04,East,Books,Statistics 101,Consumer,5,29.0,0.0,145.0,3.4,False
+ORD-10543,2024-03-04,North,Home,Bookshelf,Consumer,4,99.0,0.1,356.4,4.5,False
+ORD-10229,2024-03-05,North,Electronics,Keyboard,Small Business,1,49.0,0.0,49.0,3.3,False
+ORD-10250,2024-03-06,West,Home,Desk Lamp,Consumer,6,29.0,0.0,174.0,2.6,False
+ORD-10348,2024-03-06,South,Clothing,Jacket,Consumer,2,129.0,0.0,258.0,4.1,False
+ORD-10391,2024-03-06,North,Books,Python Crash Course,Consumer,3,35.0,0.0,105.0,3.5,False
+ORD-10250,2024-03-06,West,Home,Desk Lamp,Consumer,6,29.0,0.0,174.0,2.6,False
+ORD-10022,2024-03-07,North,Electronics,Keyboard,Corporate,4,49.0,0.0,196.0,4.5,False
+ORD-10468,2024-03-07,West,Electronics,Headphones,Consumer,7,79.0,0.0,553.0,3.6,False
+ORD-10563,2024-03-07,North,Home,Desk Lamp,Small Business,2,29.0,0.0,58.0,3.8,False
+ORD-10252,2024-03-09,West,Electronics,Keyboard,Consumer,2,49.0,0.0,98.0,4.1,False
+ORD-10071,2024-03-10,North,Electronics,Headphones,Consumer,2,79.0,0.0,158.0,3.5,False
+ORD-10522,2024-03-11,North,Electronics,Keyboard,Consumer,5,49.0,0.05,232.75,3.8,False
+ORD-10051,2024-03-12,West,Electronics,Keyboard,Consumer,5,49.0,0.2,196.0,3.8,False
+ORD-10397,2024-03-12,East,Home,Bookshelf,Small Business,1,99.0,0.0,99.0,3.4,False
+ORD-10542,2024-03-12,West,Home,Office Chair,Consumer,4,189.0,0.0,756.0,4.3,False
+ORD-10101,2024-03-13,North,Books,Python Crash Course,Consumer,6,35.0,0.1,189.0,4.3,False
+ORD-10425,2024-03-13,West,Electronics,Monitor,Consumer,4,219.0,0.05,832.2,4.1,False
+ORD-10008,2024-03-14,South,Electronics,Headphones,Small Business,1,79.0,0.05,75.05,,False
+ORD-10223,2024-03-14,West,Clothing,Sneakers,Corporate,3,89.0,0.0,267.0,3.3,False
+ORD-10338,2024-03-14,South,Clothing,Sneakers,Small Business,4,89.0,0.0,356.0,3.8,False
+ORD-10141,2024-03-19,West,Electronics,Keyboard,Consumer,5,49.0,0.2,196.0,1.9,False
+ORD-10362,2024-03-22,South,Electronics,Keyboard,Consumer,3,49.0,0.05,139.65,3.1,False
+ORD-10031,2024-03-23,East,Electronics,Webcam,Corporate,2,59.0,0.0,118.0,4.2,False
+ORD-10077,2024-03-23,North,Home,Bookshelf,Consumer,6,99.0,0.05,564.3,3.4,False
+ORD-10411,2024-03-24,South,Clothing,Jacket,Consumer,1,129.0,0.0,129.0,4.7,False
+ORD-10566,2024-03-24,North,Books,Python Crash Course,Corporate,2,35.0,0.0,70.0,3.6,False
+ORD-10325,2024-03-25,East,Home,Desk Lamp,Consumer,4,29.0,0.2,92.8,3.7,True
+ORD-10485,2024-03-25,North,Home,Bookshelf,Small Business,3,99.0,0.0,297.0,3.9,True
+ORD-10147,2024-03-26,East,Clothing,Jacket,Consumer,2,129.0,0.0,258.0,4.7,False
+ORD-10326,2024-03-27,North,Clothing,Hoodie,Consumer,1,45.0,0.0,45.0,4.2,False
+ORD-10509,2024-03-27,South,Books,Python Crash Course,Corporate,1,35.0,0.0,35.0,2.6,True
+ORD-10565,2024-03-27,East,Books,Data Science Handbook,Consumer,2,39.0,0.0,78.0,3.6,False
+ORD-10096,2024-03-28,West,Clothing,Sneakers,Consumer,4,89.0,0.1,320.4,4.6,False
+ORD-10188,2024-03-28,West,Home,Desk Lamp,Corporate,5,29.0,0.05,137.75,4.9,False
+ORD-10383,2024-03-28,West,Home,Office Chair,Consumer,5,189.0,0.0,945.0,4.1,False
+ORD-10592,2024-03-28,North,Electronics,Monitor,Small Business,3,219.0,0.2,525.6,4.7,False
+ORD-10118,2024-03-30,North,Electronics,Keyboard,Corporate,3,49.0,0.0,147.0,3.1,False
+ORD-10314,2024-03-30,East,Electronics,Monitor,Small Business,1,219.0,0.05,208.05,3.6,False
+ORD-10507,2024-03-31,West,Electronics,Headphones,Small Business,3,79.0,0.05,225.15,4.4,False
+ORD-10482,2024-04-01,East,Home,Desk Lamp,Consumer,4,29.0,0.0,116.0,4.1,False
+ORD-10567,2024-04-01,North,Clothing,Hoodie,Consumer,2,45.0,0.2,72.0,4.9,False
+ORD-10345,2024-04-03,South,Books,Python Crash Course,Consumer,3,35.0,0.1,94.5,4.9,False
+ORD-10210,2024-04-05,West,Electronics,Keyboard,Small Business,2,49.0,0.0,98.0,3.0,False
+ORD-10379,2024-04-05,North,Home,Office Chair,Consumer,4,189.0,0.2,604.8,2.8,False
+ORD-10208,2024-04-06,East,Home,Bookshelf,Consumer,5,99.0,0.0,495.0,3.7,False
+ORD-10205,2024-04-07,West,Clothing,Hoodie,Consumer,2,45.0,0.0,90.0,4.9,False
+ORD-10291,2024-04-07,East,Home,Desk Lamp,Small Business,4,29.0,0.0,116.0,3.7,False
+ORD-10508,2024-04-08,North,Home,Desk Lamp,Corporate,2,29.0,0.0,58.0,3.7,False
+ORD-10215,2024-04-09,East,Electronics,Keyboard,Consumer,5,49.0,0.0,245.0,4.2,False
+ORD-10142,2024-04-10,West,Clothing,Jacket,Corporate,7,129.0,0.05,857.85,4.6,False
+ORD-10280,2024-04-10,North,Home,Bookshelf,Small Business,3,99.0,0.0,297.0,4.6,False
+ORD-10504,2024-04-10,East,Electronics,Webcam,Small Business,3,59.0,0.0,177.0,4.6,False
+ORD-10038,2024-04-11,West,Electronics,Headphones,Consumer,6,79.0,0.1,426.6,4.0,False
+ORD-10110,2024-04-11,North,Clothing,Hoodie,Consumer,3,45.0,0.1,121.5,4.2,False
+ORD-10412,2024-04-11,North,Clothing,Sneakers,Corporate,1,89.0,0.0,89.0,3.4,False
+ORD-10151,2024-04-12,South,Books,Python Crash Course,Consumer,6,35.0,0.1,189.0,,False
+ORD-10313,2024-04-12,East,Books,Statistics 101,Corporate,3,29.0,0.0,87.0,3.8,False
+ORD-10398,2024-04-12,East,Clothing,Sneakers,Consumer,2,89.0,0.05,169.1,4.1,False
+ORD-10298,2024-04-13,North,Books,Statistics 101,,7,29.0,0.0,203.0,4.1,False
+ORD-10533,2024-04-13,South,Clothing,Jacket,Consumer,2,129.0,0.2,206.4,5.0,False
+ORD-10572,2024-04-13,East,Books,Data Science Handbook,Small Business,3,39.0,0.05,111.15,5.0,False
+ORD-10449,2024-04-14,South,Clothing,Sneakers,Consumer,4,89.0,0.0,356.0,3.4,False
+ORD-10095,2024-04-15,North,Home,Bookshelf,Consumer,3,99.0,0.0,297.0,4.3,False
+ORD-10480,2024-04-15,North,Electronics,Webcam,Consumer,7,59.0,0.0,413.0,3.4,False
+ORD-10494,2024-04-15,South,Electronics,Monitor,Consumer,1,219.0,0.2,175.2,2.9,False
+ORD-10341,2024-04-16,North,Clothing,Jacket,Small Business,1,129.0,0.1,116.1,4.1,False
+ORD-10153,2024-04-17,North,Electronics,Keyboard,Consumer,2,49.0,0.1,88.2,4.8,False
+ORD-10270,2024-04-17,West,Electronics,Headphones,Corporate,4,79.0,0.0,316.0,3.9,False
+ORD-10418,2024-04-18,North,Clothing,Hoodie,Small Business,4,45.0,0.1,162.0,3.6,False
+ORD-10262,2024-04-19,North,Clothing,Hoodie,Small Business,3,45.0,0.0,135.0,4.3,True
+ORD-10352,2024-04-19,East,Clothing,Jacket,Consumer,2,129.0,0.0,258.0,3.6,False
+ORD-10441,2024-04-19,East,Electronics,Monitor,Consumer,3,219.0,0.0,657.0,4.4,False
+ORD-10135,2024-04-20,West,Electronics,Headphones,Consumer,1,79.0,0.2,63.2,3.0,False
+ORD-10189,2024-04-20,South,Home,Bookshelf,Small Business,4,99.0,0.2,316.8,4.4,False
+ORD-10306,2024-04-20,East,Books,Statistics 101,Consumer,2,29.0,0.0,58.0,4.2,False
+ORD-10225,2024-04-21,East,Home,Office Chair,Consumer,5,189.0,0.0,945.0,3.8,False
+ORD-10238,2024-04-22,North,Electronics,Webcam,Consumer,4,59.0,0.05,224.2,,False
+ORD-10332,2024-04-23,West,Electronics,Monitor,Consumer,4,219.0,0.1,788.4,2.9,False
+ORD-10399,2024-04-23,South,Electronics,Headphones,Consumer,1,79.0,0.1,71.1,4.8,True
+ORD-10525,2024-04-23,North,Electronics,Webcam,Consumer,7,59.0,0.05,392.35,4.0,True
+ORD-10087,2024-04-24,North,Books,Python Crash Course,Consumer,2,35.0,0.1,63.0,4.7,False
+ORD-10446,2024-04-24,West,Electronics,Monitor,Small Business,1,219.0,0.0,219.0,4.9,False
+ORD-10308,2024-04-25,East,Clothing,Hoodie,Small Business,2,45.0,0.05,85.5,4.5,False
+ORD-10337,2024-04-25,North,Clothing,Hoodie,Consumer,5,45.0,0.0,225.0,4.3,False
+ORD-10367,2024-04-25,West,Books,Statistics 101,Consumer,3,29.0,0.0,87.0,3.7,False
+ORD-10402,2024-04-26,West,Electronics,Headphones,Consumer,5,79.0,0.05,375.25,4.9,False
+ORD-10524,2024-04-26,South,Clothing,Jacket,Corporate,1,129.0,0.0,129.0,5.0,False
+ORD-10553,2024-04-26,South,Books,Python Crash Course,Consumer,2,35.0,0.0,70.0,3.3,True
+ORD-10166,2024-04-27,West,Clothing,Sneakers,Consumer,2,89.0,0.0,178.0,5.0,False
+ORD-10320,2024-04-27,East,Clothing,Jacket,Small Business,3,129.0,0.0,387.0,4.0,False
+ORD-10594,2024-04-27,West,Clothing,Sneakers,Small Business,3,89.0,0.0,267.0,4.8,False
+ORD-10065,2024-04-28,North,Home,Office Chair,,6,189.0,0.05,1077.3,5.0,False
+ORD-10076,2024-04-30,East,Books,Data Science Handbook,Small Business,5,39.0,0.0,195.0,3.9,False
+ORD-10253,2024-04-30,South,Books,Statistics 101,Consumer,5,29.0,0.0,145.0,,False
+ORD-10293,2024-05-01,South,Home,Desk Lamp,Consumer,2,29.0,0.0,58.0,3.6,False
+ORD-10486,2024-05-01,West,Clothing,Jacket,Small Business,2,129.0,0.0,258.0,4.4,False
+ORD-10168,2024-05-02,South,Electronics,Webcam,Small Business,3,59.0,0.0,177.0,4.5,False
+ORD-10370,2024-05-02,East,Electronics,Headphones,Corporate,2,79.0,0.1,142.2,3.6,False
+ORD-10198,2024-05-03,West,Home,Desk Lamp,Consumer,3,29.0,0.0,87.0,3.6,False
+ORD-10196,2024-05-05,East,Home,Office Chair,Consumer,3,189.0,0.2,453.6,,False
+ORD-10138,2024-05-06,East,Clothing,Jacket,Consumer,2,129.0,0.0,258.0,5.0,False
+ORD-10267,2024-05-06,West,Electronics,Webcam,Small Business,4,59.0,0.05,224.2,4.1,False
+ORD-10043,2024-05-09,North,Home,Bookshelf,Corporate,6,99.0,0.05,564.3,3.6,False
+ORD-10520,2024-05-10,South,Electronics,Headphones,Consumer,3,79.0,0.0,237.0,4.6,False
+ORD-10052,2024-05-12,North,Home,Office Chair,Corporate,2,189.0,0.05,359.1,2.8,False
+ORD-10193,2024-05-12,North,Electronics,Monitor,Small Business,3,219.0,0.0,657.0,3.3,False
+ORD-10300,2024-05-12,West,Home,Bookshelf,Consumer,2,99.0,0.05,188.1,4.9,False
+ORD-10062,2024-05-13,South,Electronics,Webcam,,3,59.0,0.0,177.0,4.9,False
+ORD-10200,2024-05-13,West,Clothing,Jacket,Small Business,3,129.0,0.05,367.65,3.9,False
+ORD-10392,2024-05-14,East,Electronics,Keyboard,Consumer,2,49.0,0.05,93.1,4.4,False
+ORD-10021,2024-05-15,West,Home,Bookshelf,Small Business,2,99.0,0.0,198.0,3.8,False
+ORD-10067,2024-05-15,East,Clothing,Jacket,Corporate,5,129.0,0.0,645.0,3.8,False
+ORD-10331,2024-05-15,East,Clothing,Jacket,Small Business,1,129.0,0.1,116.1,4.2,False
+ORD-10373,2024-05-16,East,Clothing,Jacket,Small Business,2,129.0,0.0,258.0,3.4,False
+ORD-10497,2024-05-16,East,Electronics,Keyboard,Consumer,4,49.0,0.05,186.2,3.6,False
+ORD-10575,2024-05-16,South,Books,Statistics 101,Consumer,3,29.0,0.1,78.3,4.4,False
+ORD-10378,2024-05-18,South,Electronics,Monitor,Consumer,2,219.0,0.0,438.0,4.7,False
+ORD-10187,2024-05-19,South,Electronics,Headphones,Consumer,2,79.0,0.1,142.2,3.4,False
+ORD-10093,2024-05-21,East,Clothing,Jacket,Consumer,6,129.0,0.2,619.2,4.0,True
+ORD-10551,2024-05-23,East,Electronics,Webcam,Consumer,3,59.0,0.0,177.0,3.8,False
+ORD-10439,2024-05-25,West,Home,Bookshelf,Consumer,2,99.0,0.1,178.2,5.0,False
+ORD-10026,2024-05-26,North,Clothing,Hoodie,Consumer,3,45.0,0.1,121.5,4.4,False
+ORD-10584,2024-05-27,East,Electronics,Headphones,Consumer,1,79.0,0.0,79.0,3.7,True
+ORD-10163,2024-05-28,South,Electronics,Webcam,Consumer,3,59.0,0.0,177.0,4.1,True
+ORD-10064,2024-05-29,South,Clothing,Jacket,,3,129.0,0.0,387.0,3.7,False
+ORD-10143,2024-05-29,South,Electronics,Headphones,Consumer,2,79.0,0.0,158.0,4.0,False
+ORD-10162,2024-05-29,East,Books,Data Science Handbook,Consumer,1,39.0,0.2,31.2,4.1,False
+ORD-10372,2024-05-29,North,Books,Statistics 101,Consumer,2,29.0,0.0,58.0,3.8,False
+ORD-10495,2024-05-30,East,Electronics,Webcam,Small Business,4,59.0,0.0,236.0,4.2,False
+ORD-10247,2024-05-31,West,Electronics,Monitor,,2,219.0,0.0,438.0,5.0,False
+ORD-10571,2024-05-31,North,Electronics,Webcam,Consumer,4,59.0,0.0,236.0,2.7,False
+ORD-10164,2024-06-01,South,Home,Bookshelf,Consumer,4,99.0,0.2,316.8,4.2,False
+ORD-10274,2024-06-01,West,Books,Statistics 101,Small Business,4,29.0,0.0,116.0,3.1,False
+ORD-10424,2024-06-01,East,Electronics,Keyboard,Consumer,3,49.0,0.0,147.0,5.0,False
+ORD-10463,2024-06-01,East,Electronics,Monitor,Consumer,2,219.0,0.0,438.0,4.7,False
+ORD-10499,2024-06-04,North,Clothing,Jacket,Consumer,12,129.0,0.1,1393.2,3.2,False
+ORD-10546,2024-06-05,East,Home,Desk Lamp,Consumer,2,29.0,0.2,46.4,4.1,False
+ORD-10237,2024-06-06,East,Electronics,Headphones,Consumer,3,79.0,0.0,237.0,5.0,False
+ORD-10472,2024-06-06,West,Home,Desk Lamp,Small Business,3,29.0,0.0,87.0,3.9,False
+ORD-10004,2024-06-07,South,Books,Data Science Handbook,Consumer,1,39.0,0.05,37.05,4.2,False
+ORD-10090,2024-06-07,South,Clothing,Hoodie,Consumer,4,45.0,0.0,180.0,3.9,False
+ORD-10154,2024-06-07,West,Electronics,Webcam,Consumer,2,59.0,0.05,112.1,3.8,False
+ORD-10353,2024-06-07,East,Electronics,Monitor,Consumer,3,219.0,0.0,657.0,4.4,False
+ORD-10406,2024-06-07,South,Clothing,Hoodie,Small Business,3,45.0,0.0,135.0,3.9,False
+ORD-10434,2024-06-07,South,Electronics,Monitor,Consumer,6,219.0,0.2,1051.2,,False
+ORD-10081,2024-06-08,West,Books,Data Science Handbook,Consumer,1,39.0,0.0,39.0,3.9,False
+ORD-10139,2024-06-08,South,Clothing,Hoodie,Small Business,2,45.0,0.05,85.5,4.5,False
+ORD-10003,2024-06-09,East,Home,Desk Lamp,Small Business,2,29.0,0.2,46.4,3.8,False
+ORD-10120,2024-06-09,South,Clothing,Sneakers,Consumer,3,89.0,0.0,267.0,4.2,False
+ORD-10297,2024-06-09,South,Clothing,Jacket,Consumer,4,129.0,0.0,516.0,4.3,False
+ORD-10029,2024-06-10,South,Electronics,Webcam,Consumer,3,59.0,0.0,177.0,3.3,False
+ORD-10284,2024-06-10,East,Books,Data Science Handbook,Corporate,1,39.0,0.2,31.2,3.8,False
+ORD-10046,2024-06-11,West,Books,Python Crash Course,Consumer,2,35.0,0.0,70.0,4.6,False
+ORD-10185,2024-06-11,East,Home,Bookshelf,Consumer,1,99.0,0.05,94.05,3.6,False
+ORD-10218,2024-06-12,East,Electronics,Monitor,Consumer,4,219.0,0.2,700.8,5.0,False
+ORD-10266,2024-06-12,North,Clothing,Jacket,Consumer,3,129.0,0.0,387.0,2.9,False
+ORD-10019,2024-06-13,South,Books,Data Science Handbook,Consumer,1,39.0,0.0,39.0,3.5,False
+ORD-10030,2024-06-13,North,Clothing,Sneakers,Small Business,3,89.0,0.1,240.3,5.0,False
+ORD-10213,2024-06-13,East,Electronics,Webcam,Small Business,2,59.0,0.0,118.0,4.5,False
+ORD-10505,2024-06-14,West,Electronics,Headphones,Consumer,1,79.0,0.0,79.0,,False
+ORD-10204,2024-06-15,West,Home,Bookshelf,Consumer,2,99.0,0.0,198.0,3.9,False
+ORD-10221,2024-06-15,South,Home,Office Chair,Consumer,3,189.0,0.05,538.65,4.2,False
+ORD-10536,2024-06-15,West,Clothing,Sneakers,Consumer,4,89.0,0.0,356.0,4.5,False
+ORD-10113,2024-06-16,West,Books,Statistics 101,Small Business,3,29.0,0.0,87.0,,False
+ORD-10334,2024-06-16,South,Electronics,Keyboard,Consumer,2,49.0,0.0,98.0,3.1,False
+ORD-10072,2024-06-17,South,Home,Office Chair,Consumer,3,189.0,0.05,538.65,4.1,False
+ORD-10175,2024-06-17,South,Electronics,Headphones,Small Business,2,79.0,0.05,150.1,3.6,False
+ORD-10484,2024-06-17,South,Books,Statistics 101,Consumer,3,29.0,0.1,78.3,3.7,False
+ORD-10230,2024-06-18,West,Clothing,Sneakers,Consumer,2,89.0,0.1,160.2,3.7,False
+ORD-10053,2024-06-19,South,Home,Desk Lamp,Consumer,1,29.0,0.0,29.0,4.3,False
+ORD-10276,2024-06-19,West,Books,Python Crash Course,Consumer,1,35.0,0.2,28.0,4.9,False
+ORD-10473,2024-06-19,North,Clothing,Sneakers,Small Business,5,89.0,0.0,445.0,4.0,False
+ORD-10069,2024-06-20,North,Books,Statistics 101,Consumer,1,29.0,0.0,29.0,4.2,False
+ORD-10123,2024-06-20,South,Electronics,Keyboard,Consumer,4,49.0,0.0,196.0,4.6,False
+ORD-10366,2024-06-20,South,Clothing,Hoodie,Corporate,2,45.0,0.0,90.0,3.4,False
+ORD-10108,2024-06-21,South,Electronics,Headphones,Consumer,1,79.0,0.0,79.0,3.4,False
+ORD-10289,2024-06-21,West,Electronics,Headphones,Small Business,5,79.0,0.0,395.0,3.4,False
+ORD-10075,2024-06-22,South,Electronics,Headphones,Consumer,5,79.0,0.0,395.0,4.9,False
+ORD-10518,2024-06-22,West,Clothing,Jacket,Small Business,4,129.0,0.0,516.0,4.8,True
+ORD-10275,2024-06-25,East,Home,Office Chair,Consumer,3,189.0,0.1,510.3,4.9,False
+ORD-10281,2024-06-26,North,Home,Desk Lamp,Consumer,1,29.0,0.05,27.55,,False
+ORD-10443,2024-06-27,South,Electronics,Headphones,Small Business,1,79.0,0.1,71.1,4.1,False
+ORD-10234,2024-06-28,North,Electronics,Webcam,Consumer,4,59.0,0.05,224.2,4.4,True
+ORD-10283,2024-06-28,West,Home,Bookshelf,Consumer,8,99.0,0.1,712.8,4.5,False
+ORD-10562,2024-06-28,West,Clothing,Jacket,Consumer,2,129.0,0.0,258.0,3.7,False
+ORD-10184,2024-06-29,South,Electronics,Monitor,Small Business,2,219.0,0.0,438.0,3.0,False
+ORD-10202,2024-06-29,West,Books,Python Crash Course,Consumer,1,35.0,0.0,35.0,5.0,False
+ORD-10251,2024-06-29,West,Electronics,Keyboard,Consumer,1,49.0,0.0,49.0,4.1,False
+ORD-10054,2024-06-30,West,Home,Desk Lamp,Consumer,2,29.0,0.0,58.0,4.6,False
+ORD-10182,2024-06-30,South,Home,Desk Lamp,Consumer,2,29.0,0.1,52.2,3.3,False
+ORD-10020,2024-07-01,South,Books,Data Science Handbook,Consumer,4,39.0,0.0,156.0,2.3,False
+ORD-10179,2024-07-01,East,Home,Bookshelf,Consumer,1,99.0,0.1,89.1,2.8,False
+ORD-10404,2024-07-01,North,Electronics,Keyboard,Small Business,1,49.0,0.1,44.1,,False
+ORD-10405,2024-07-01,West,Home,Bookshelf,Corporate,1,99.0,0.0,99.0,4.1,False
+ORD-10452,2024-07-01,North,Electronics,Headphones,Consumer,2,79.0,0.0,158.0,4.8,False
+ORD-10114,2024-07-03,North,Electronics,Keyboard,Consumer,3,49.0,0.0,147.0,4.9,False
+ORD-10158,2024-07-03,North,Clothing,Sneakers,Consumer,4,89.0,0.05,338.2,3.7,False
+ORD-10419,2024-07-03,East,Books,Data Science Handbook,Small Business,1,39.0,0.0,39.0,5.0,False
+ORD-10555,2024-07-03,West,Home,Office Chair,Corporate,3,189.0,0.0,567.0,3.9,False
+ORD-10444,2024-07-04,South,Home,Bookshelf,Consumer,4,99.0,0.0,396.0,4.5,False
+ORD-10016,2024-07-06,East,Home,Desk Lamp,Corporate,6,29.0,0.0,174.0,5.0,False
+ORD-10343,2024-07-06,West,Electronics,Monitor,Small Business,3,219.0,0.05,624.15,3.6,False
+ORD-10548,2024-07-07,East,Electronics,Headphones,Consumer,1,79.0,0.0,79.0,3.7,False
+ORD-10365,2024-07-08,East,Clothing,Jacket,Corporate,1,129.0,0.05,122.55,3.8,False
+ORD-10295,2024-07-09,South,Electronics,Webcam,Consumer,1,59.0,0.0,59.0,5.0,False
+ORD-10448,2024-07-09,South,Clothing,Hoodie,Consumer,2,45.0,0.0,90.0,3.4,False
+ORD-10577,2024-07-10,West,Electronics,Headphones,Consumer,5,79.0,0.0,395.0,3.9,True
+ORD-10010,2024-07-11,East,Home,Desk Lamp,Consumer,2,29.0,0.2,46.4,3.0,True
+ORD-10487,2024-07-12,North,Electronics,Webcam,Consumer,3,59.0,0.0,177.0,4.4,False
+ORD-10506,2024-07-12,East,Clothing,Hoodie,Corporate,4,45.0,0.0,180.0,3.6,False
+ORD-10350,2024-07-13,North,Home,Desk Lamp,Small Business,4,29.0,0.0,116.0,,False
+ORD-10560,2024-07-14,West,Clothing,Sneakers,Consumer,5,89.0,0.0,445.0,4.4,False
+ORD-10288,2024-07-16,East,Electronics,Keyboard,Consumer,2,49.0,0.0,98.0,4.6,False
+ORD-10538,2024-07-16,West,Home,Desk Lamp,Consumer,2,29.0,0.0,58.0,,False
+ORD-10294,2024-07-17,West,Electronics,Headphones,Consumer,1,79.0,0.0,79.0,4.0,False
+ORD-10304,2024-07-17,North,Books,Statistics 101,Small Business,5,29.0,0.0,145.0,4.9,False
+ORD-10028,2024-07-18,West,Clothing,Sneakers,Consumer,6,89.0,0.0,534.0,3.4,False
+ORD-10056,2024-07-18,West,Clothing,Sneakers,Consumer,4,89.0,0.0,356.0,4.4,False
+ORD-10228,2024-07-18,East,Clothing,Sneakers,Consumer,3,89.0,0.0,267.0,4.5,False
+ORD-10330,2024-07-18,West,Books,Statistics 101,Small Business,3,29.0,0.0,87.0,4.5,False
+ORD-10033,2024-07-21,South,Books,Data Science Handbook,Corporate,1,39.0,0.0,39.0,3.7,False
+ORD-10112,2024-07-21,West,Electronics,Headphones,Consumer,3,79.0,0.05,225.15,4.3,False
+ORD-10131,2024-07-21,West,Clothing,Sneakers,,5,89.0,0.0,445.0,5.0,False
+ORD-10307,2024-07-21,South,Electronics,Headphones,Consumer,2,79.0,0.0,158.0,,False
+ORD-10329,2024-07-21,South,Clothing,Hoodie,Consumer,5,45.0,0.0,225.0,3.6,False
+ORD-10455,2024-07-21,North,Electronics,Monitor,Consumer,1,219.0,0.05,208.05,3.5,False
+ORD-10157,2024-07-22,West,Home,Office Chair,Consumer,3,189.0,0.0,567.0,3.7,False
+ORD-10133,2024-07-23,North,Clothing,Jacket,Small Business,3,129.0,0.0,387.0,4.3,False
+ORD-10078,2024-07-25,North,Home,Bookshelf,Consumer,5,99.0,0.0,495.0,4.3,False
+ORD-10125,2024-07-25,South,Clothing,Hoodie,Consumer,1,45.0,0.0,45.0,4.6,False
+ORD-10130,2024-07-25,West,Books,Data Science Handbook,Corporate,2,39.0,0.05,74.1,3.9,False
+ORD-10115,2024-07-26,West,Electronics,Monitor,Consumer,2,219.0,0.05,416.1,4.4,False
+ORD-10436,2024-07-26,West,Electronics,Headphones,Consumer,3,79.0,0.05,225.15,3.4,False
+ORD-10287,2024-07-27,East,Electronics,Monitor,Small Business,1,219.0,0.0,219.0,2.9,False
+ORD-10569,2024-07-27,East,Electronics,Headphones,Small Business,2,79.0,0.05,150.1,4.5,False
+ORD-10128,2024-07-28,North,Electronics,Headphones,Consumer,5,79.0,0.0,395.0,4.0,False
+ORD-10534,2024-07-29,West,Clothing,Sneakers,Small Business,1,89.0,0.0,89.0,3.3,False
+ORD-10227,2024-07-30,North,Books,Statistics 101,Consumer,3,29.0,0.0,87.0,4.5,False
+ORD-10596,2024-07-30,South,Electronics,Webcam,Small Business,1,59.0,0.0,59.0,5.0,False
+ORD-10265,2024-07-31,East,Clothing,Sneakers,Consumer,5,89.0,0.1,400.5,4.2,False
+ORD-10423,2024-07-31,West,Books,Python Crash Course,Small Business,1,35.0,0.0,35.0,3.9,False
+ORD-10241,2024-08-01,South,Home,Bookshelf,Small Business,1,99.0,0.1,89.1,3.1,False
+ORD-10259,2024-08-02,North,Home,Office Chair,Consumer,3,189.0,0.0,567.0,4.0,False
+ORD-10269,2024-08-03,West,Home,Office Chair,Consumer,5,189.0,0.1,850.5,4.8,False
+ORD-10547,2024-08-03,South,Clothing,Jacket,Consumer,2,129.0,0.05,245.1,3.3,False
+ORD-10519,2024-08-04,South,Electronics,Webcam,Consumer,1,59.0,0.0,59.0,5.0,False
+ORD-10454,2024-08-05,East,Clothing,Hoodie,Consumer,5,45.0,0.2,180.0,4.1,False
+ORD-10467,2024-08-05,North,Electronics,Monitor,Small Business,6,219.0,0.05,1248.3,4.0,False
+ORD-10393,2024-08-06,East,Electronics,Headphones,Small Business,1,79.0,0.2,63.2,2.8,False
+ORD-10530,2024-08-06,North,Clothing,Hoodie,Corporate,4,45.0,0.0,180.0,3.6,False
+ORD-10136,2024-08-08,South,Electronics,Keyboard,Consumer,1,49.0,0.0,49.0,3.2,False
+ORD-10493,2024-08-08,West,Electronics,Monitor,Corporate,4,219.0,0.05,832.2,4.9,False
+ORD-10192,2024-08-09,East,Clothing,Hoodie,Consumer,2,45.0,0.05,85.5,3.0,False
+ORD-10489,2024-08-09,North,Clothing,Sneakers,Corporate,2,89.0,0.1,160.2,4.4,False
+ORD-10268,2024-08-11,North,Home,Desk Lamp,Consumer,5,29.0,0.05,137.75,4.3,False
+ORD-10322,2024-08-12,North,Books,Python Crash Course,Consumer,2,35.0,0.0,70.0,4.8,False
+ORD-10342,2024-08-14,East,Electronics,Webcam,Consumer,5,59.0,0.0,295.0,3.7,False
+ORD-10239,2024-08-16,West,Clothing,Sneakers,Consumer,2,89.0,0.2,142.4,4.9,False
+ORD-10084,2024-08-17,South,Home,Office Chair,Small Business,1,189.0,0.0,189.0,3.8,False
+ORD-10244,2024-08-17,South,Electronics,Keyboard,Consumer,1,49.0,0.0,49.0,3.5,False
+ORD-10598,2024-08-17,South,Electronics,Keyboard,Consumer,2,49.0,0.0,98.0,4.3,False
+ORD-10039,2024-08-18,North,Books,Python Crash Course,Consumer,4,35.0,0.0,140.0,3.7,False
+ORD-10191,2024-08-18,South,Clothing,Sneakers,Consumer,1,89.0,0.0,89.0,3.4,False
+ORD-10129,2024-08-19,East,Clothing,Jacket,Corporate,2,129.0,0.0,258.0,4.1,False
+ORD-10340,2024-08-19,North,Clothing,Jacket,Consumer,3,129.0,0.0,387.0,3.0,False
+ORD-10457,2024-08-19,West,Books,Python Crash Course,Corporate,8,35.0,0.0,280.0,3.8,False
+ORD-10474,2024-08-19,South,Electronics,Headphones,Consumer,1,79.0,0.0,79.0,3.7,False
+ORD-10098,2024-08-20,North,Home,Bookshelf,Small Business,5,99.0,0.0,495.0,3.4,False
+ORD-10568,2024-08-22,East,Electronics,Headphones,Consumer,3,79.0,0.05,225.15,4.7,True
+ORD-10599,2024-08-22,East,Home,Bookshelf,Small Business,1,99.0,0.05,94.05,3.5,False
+ORD-10025,2024-08-23,East,Clothing,Jacket,Consumer,2,129.0,0.05,245.1,5.0,False
+ORD-10243,2024-08-25,South,Books,Statistics 101,Consumer,7,29.0,0.0,203.0,3.5,False
+ORD-10501,2024-08-25,West,Electronics,Headphones,Consumer,7,79.0,0.1,497.7,4.0,False
+ORD-10002,2024-08-26,East,Home,Office Chair,Consumer,4,189.0,0.0,756.0,,False
+ORD-10122,2024-08-26,North,Electronics,Webcam,Small Business,3,59.0,0.05,168.15,3.9,True
+ORD-10315,2024-08-28,South,Clothing,Hoodie,Corporate,2,45.0,0.1,81.0,4.2,False
+ORD-10155,2024-08-29,North,Electronics,Keyboard,Small Business,3,49.0,0.05,139.65,3.2,False
+ORD-10254,2024-08-29,West,Electronics,Monitor,Corporate,2,219.0,0.0,438.0,5.0,False
+ORD-10371,2024-08-29,North,Home,Bookshelf,Small Business,6,99.0,0.0,594.0,4.9,False
+ORD-10445,2024-08-29,South,Home,Bookshelf,Consumer,4,99.0,0.05,376.2,3.9,False
+ORD-10107,2024-08-30,East,Clothing,Hoodie,Consumer,3,45.0,0.0,135.0,4.7,False
+ORD-10161,2024-08-30,South,Electronics,Webcam,Consumer,3,59.0,0.1,159.3,3.8,False
+ORD-10236,2024-08-30,South,Home,Office Chair,Consumer,3,189.0,0.0,567.0,4.3,False
+ORD-10478,2024-08-30,West,Clothing,Sneakers,Small Business,5,89.0,0.2,356.0,4.3,True
+ORD-10121,2024-08-31,North,Electronics,Monitor,Consumer,3,219.0,0.2,525.6,2.2,False
+ORD-10310,2024-08-31,North,Home,Desk Lamp,Consumer,2,29.0,0.0,58.0,3.6,False
+ORD-10079,2024-09-01,North,Clothing,Hoodie,Consumer,2,45.0,0.1,81.0,3.9,False
+ORD-10282,2024-09-01,South,Electronics,Keyboard,Consumer,3,49.0,0.0,147.0,5.0,False
+ORD-10311,2024-09-02,North,Clothing,Jacket,Corporate,1,129.0,0.1,116.1,4.5,False
+ORD-10048,2024-09-04,West,Home,Office Chair,Small Business,6,189.0,0.0,1134.0,4.9,False
+ORD-10256,2024-09-04,North,Electronics,Monitor,Small Business,3,219.0,0.0,657.0,4.6,False
+ORD-10415,2024-09-04,North,Electronics,Keyboard,Small Business,2,49.0,0.1,88.2,4.4,False
+ORD-10549,2024-09-05,East,Books,Python Crash Course,Corporate,2,35.0,0.0,70.0,3.9,False
+ORD-10059,2024-09-06,North,Home,Bookshelf,Corporate,3,99.0,0.05,282.15,4.5,False
+ORD-10097,2024-09-06,West,Electronics,Webcam,Consumer,2,59.0,0.05,112.1,3.2,False
+ORD-10190,2024-09-06,North,Clothing,Sneakers,Small Business,1,89.0,0.0,89.0,4.2,False
+ORD-10074,2024-09-07,North,Electronics,Keyboard,Consumer,4,49.0,0.1,176.4,4.3,True
+ORD-10586,2024-09-08,East,Home,Bookshelf,Consumer,5,99.0,0.0,495.0,3.5,False
+ORD-10421,2024-09-10,West,Home,Desk Lamp,Consumer,3,29.0,0.05,82.65,4.1,False
+ORD-10007,2024-09-11,East,Clothing,Sneakers,Consumer,2,89.0,0.1,160.2,4.1,False
+ORD-10174,2024-09-11,West,Electronics,Monitor,Small Business,2,219.0,0.0,438.0,4.6,False
+ORD-10183,2024-09-11,East,Electronics,Webcam,Corporate,2,59.0,0.0,118.0,3.5,False
+ORD-10042,2024-09-12,North,Clothing,Jacket,Small Business,4,129.0,0.0,516.0,4.3,False
+ORD-10085,2024-09-12,South,Books,Data Science Handbook,Consumer,1,39.0,0.0,39.0,4.1,False
+ORD-10203,2024-09-12,East,Home,Office Chair,Consumer,1,189.0,0.0,189.0,,False
+ORD-10222,2024-09-13,North,Electronics,Monitor,Consumer,2,219.0,0.05,416.1,3.2,False
+ORD-10109,2024-09-14,North,Books,Statistics 101,Small Business,2,29.0,0.0,58.0,3.7,False
+ORD-10540,2024-09-15,East,Electronics,Keyboard,Small Business,6,49.0,0.0,294.0,4.2,False
+ORD-10014,2024-09-18,South,Home,Bookshelf,Consumer,1,99.0,0.0,99.0,5.0,False
+ORD-10176,2024-09-18,South,Home,Bookshelf,Consumer,3,99.0,0.0,297.0,3.8,False
+ORD-10211,2024-09-18,West,Clothing,Sneakers,Consumer,4,89.0,0.1,320.4,4.5,False
+ORD-10429,2024-09-18,North,Home,Bookshelf,Small Business,7,99.0,0.0,693.0,3.6,False
+ORD-10235,2024-09-19,North,Electronics,Webcam,Small Business,4,59.0,0.0,236.0,3.9,False
+ORD-10394,2024-09-19,North,Books,Python Crash Course,Corporate,3,35.0,0.0,105.0,2.6,False
+ORD-10173,2024-09-20,South,Electronics,Keyboard,Small Business,3,49.0,0.0,147.0,3.7,False
+ORD-10224,2024-09-20,West,Electronics,Headphones,Consumer,3,79.0,0.1,213.3,3.4,False
+ORD-10460,2024-09-21,North,Clothing,Hoodie,Consumer,3,45.0,0.0,135.0,4.0,False
+ORD-10317,2024-09-22,East,Electronics,Monitor,Corporate,3,219.0,0.1,591.3,3.3,False
+ORD-10316,2024-09-23,South,Clothing,Jacket,Corporate,3,129.0,0.0,387.0,3.8,False
+ORD-10012,2024-09-25,West,Electronics,Monitor,Corporate,3,219.0,0.1,591.3,4.5,False
+ORD-10214,2024-09-25,North,Electronics,Monitor,Small Business,3,219.0,0.0,657.0,3.5,False
+ORD-10376,2024-09-25,East,Books,Data Science Handbook,Small Business,1,39.0,0.0,39.0,4.0,False
+ORD-10556,2024-09-25,North,Clothing,Sneakers,Small Business,2,89.0,0.05,169.1,3.1,False
+ORD-10431,2024-09-26,West,Electronics,Headphones,Consumer,3,79.0,0.0,237.0,3.7,False
+ORD-10470,2024-09-26,South,Electronics,Keyboard,Small Business,1,49.0,0.05,46.55,4.2,False
+ORD-10058,2024-09-28,South,Home,Office Chair,Corporate,3,189.0,0.1,510.3,3.5,False
+ORD-10061,2024-09-28,North,Electronics,Keyboard,Consumer,4,49.0,0.05,186.2,3.7,False
+ORD-10377,2024-09-29,West,Home,Office Chair,Consumer,6,189.0,0.0,1134.0,4.0,False
+ORD-10390,2024-09-29,West,Electronics,Keyboard,Consumer,5,49.0,0.05,232.75,4.1,False
+ORD-10511,2024-09-29,North,Electronics,Headphones,,5,79.0,0.0,395.0,3.1,False
+ORD-10359,2024-09-30,South,Home,Office Chair,,1,189.0,0.05,179.55,4.3,False
+ORD-10462,2024-09-30,West,Electronics,Headphones,Corporate,4,79.0,0.0,316.0,4.1,False
+ORD-10492,2024-10-01,South,Electronics,Headphones,Corporate,3,79.0,0.0,237.0,3.8,False
+ORD-10041,2024-10-03,North,Books,Data Science Handbook,Small Business,10,39.0,0.0,390.0,4.3,False
+ORD-10233,2024-10-03,East,Clothing,Jacket,Small Business,6,129.0,0.1,696.6,3.9,False
+ORD-10246,2024-10-03,East,Home,Office Chair,Consumer,1,189.0,0.0,189.0,4.5,False
+ORD-10013,2024-10-04,East,Home,Office Chair,Consumer,11,189.0,0.05,1975.05,3.6,False
+ORD-10050,2024-10-04,West,Clothing,Hoodie,Consumer,8,45.0,0.0,360.0,4.7,False
+ORD-10206,2024-10-05,East,Electronics,Keyboard,Small Business,4,49.0,0.0,196.0,3.1,False
+ORD-10127,2024-10-06,West,Clothing,Hoodie,Small Business,5,45.0,0.1,202.5,3.2,False
+ORD-10422,2024-10-06,North,Electronics,Headphones,Consumer,7,79.0,0.1,497.7,5.0,False
+ORD-10488,2024-10-06,North,Clothing,Jacket,Consumer,6,129.0,0.1,696.6,3.7,False
+ORD-10088,2024-10-07,East,Electronics,Headphones,Consumer,2,79.0,0.0,158.0,4.7,False
+ORD-10319,2024-10-07,North,Electronics,Monitor,Small Business,6,219.0,0.1,1182.6,4.3,False
+ORD-10172,2024-10-08,East,Electronics,Monitor,Corporate,9,219.0,0.1,1773.9,5.0,False
+ORD-10369,2024-10-08,West,Home,Bookshelf,Small Business,6,99.0,0.05,564.3,4.7,False
+ORD-10001,2024-10-09,East,Electronics,Keyboard,Consumer,4,49.0,0.0,196.0,4.8,False
+ORD-10401,2024-10-10,South,Electronics,Headphones,Corporate,3,79.0,0.05,225.15,4.2,False
+ORD-10049,2024-10-11,North,Electronics,Headphones,Corporate,4,79.0,0.05,300.2,4.1,False
+ORD-10106,2024-10-11,South,Electronics,Keyboard,Consumer,7,49.0,0.1,308.7,4.2,False
+ORD-10111,2024-10-11,West,Clothing,Jacket,Consumer,4,129.0,0.0,516.0,5.0,False
+ORD-10209,2024-10-11,West,Electronics,Monitor,Small Business,4,219.0,0.05,832.2,3.9,False
+ORD-10597,2024-10-11,South,Electronics,Keyboard,Small Business,4,49.0,0.0,196.0,4.8,False
+ORD-10024,2024-10-12,South,Clothing,Jacket,Consumer,5,129.0,0.05,612.75,4.3,False
+ORD-10277,2024-10-12,West,Home,Office Chair,Consumer,5,189.0,0.0,945.0,4.3,False
+ORD-10015,2024-10-13,South,Electronics,Headphones,Small Business,6,79.0,0.05,450.3,4.7,False
+ORD-10159,2024-10-13,East,Clothing,Hoodie,Consumer,4,45.0,0.0,180.0,4.1,False
+ORD-10475,2024-10-13,East,Books,Python Crash Course,Consumer,3,35.0,0.0,105.0,5.0,False
+ORD-10105,2024-10-14,North,Books,Data Science Handbook,Consumer,5,39.0,0.1,175.5,3.7,True
+ORD-10212,2024-10-14,North,Electronics,Headphones,Small Business,12,79.0,0.0,948.0,4.6,False
+ORD-10248,2024-10-14,West,Clothing,Jacket,Consumer,6,129.0,0.1,696.6,4.3,True
+ORD-10260,2024-10-16,South,Electronics,Webcam,Consumer,10,59.0,0.0,590.0,3.6,False
+ORD-10558,2024-10-16,East,Home,Office Chair,Consumer,3,189.0,0.0,567.0,,False
+ORD-10070,2024-10-17,West,Clothing,Hoodie,Consumer,4,45.0,0.1,162.0,2.2,False
+ORD-10104,2024-10-17,North,Books,Data Science Handbook,Consumer,5,39.0,0.0,195.0,,True
+ORD-10134,2024-10-17,West,Electronics,Headphones,Consumer,2,79.0,0.05,150.1,4.1,False
+ORD-10483,2024-10-17,North,Clothing,Jacket,Small Business,3,129.0,0.1,348.3,3.1,False
+ORD-10590,2024-10-19,South,Electronics,Keyboard,Consumer,8,49.0,0.2,313.6,4.7,False
+ORD-10595,2024-10-19,East,Books,Python Crash Course,Consumer,4,35.0,0.2,112.0,4.2,True
+ORD-10091,2024-10-20,South,Electronics,Headphones,Consumer,3,79.0,0.2,189.6,4.0,False
+ORD-10102,2024-10-20,West,Clothing,Jacket,Consumer,5,129.0,0.1,580.5,4.5,False
+ORD-10427,2024-10-20,West,Electronics,Webcam,Consumer,4,59.0,0.0,236.0,4.1,False
+ORD-10471,2024-10-20,West,Home,Desk Lamp,Consumer,9,29.0,0.0,261.0,3.1,False
+ORD-10550,2024-10-20,North,Electronics,Monitor,Consumer,5,219.0,0.05,1040.25,,False
+ORD-10290,2024-10-21,East,Books,Statistics 101,Consumer,7,29.0,0.05,192.85,4.4,False
+ORD-10226,2024-10-22,West,Books,Python Crash Course,Consumer,5,35.0,0.05,166.25,4.8,False
+ORD-10335,2024-10-22,North,Electronics,Monitor,Small Business,9,219.0,0.05,1872.45,4.4,False
+ORD-10165,2024-10-24,South,Clothing,Jacket,Consumer,3,129.0,0.0,387.0,2.4,False
+ORD-10513,2024-10-25,North,Home,Desk Lamp,Corporate,2,29.0,0.2,46.4,4.2,True
+ORD-10148,2024-10-26,South,Electronics,Headphones,Consumer,5,79.0,0.05,375.25,3.8,False
+ORD-10027,2024-10-27,South,Home,Bookshelf,Consumer,4,99.0,0.0,396.0,4.7,False
+ORD-10301,2024-10-28,West,Clothing,Jacket,Small Business,5,129.0,0.2,516.0,3.5,False
+ORD-10432,2024-10-28,South,Electronics,Webcam,Small Business,3,59.0,0.0,177.0,4.2,False
+ORD-10523,2024-10-28,East,Clothing,Sneakers,Consumer,5,89.0,0.0,445.0,3.4,False
+ORD-10037,2024-10-29,East,Clothing,Hoodie,Small Business,8,45.0,0.05,342.0,3.0,False
+ORD-10333,2024-10-29,North,Home,Office Chair,Small Business,6,189.0,0.0,1134.0,,False
+ORD-10481,2024-10-29,North,Books,Python Crash Course,Small Business,5,35.0,0.0,175.0,4.1,False
+ORD-10552,2024-10-29,West,Books,Statistics 101,Consumer,6,29.0,0.0,174.0,3.4,False
+ORD-10083,2024-10-30,South,Home,Bookshelf,Corporate,2,99.0,0.0,198.0,2.5,False
+ORD-10089,2024-10-30,South,Books,Python Crash Course,Corporate,4,35.0,0.0,140.0,4.1,False
+ORD-10100,2024-10-30,East,Electronics,Monitor,Small Business,3,219.0,0.1,591.3,4.7,False
+ORD-10387,2024-10-30,North,Books,Data Science Handbook,Consumer,2,39.0,0.0,78.0,3.6,False
+ORD-10544,2024-10-30,West,Electronics,Monitor,Corporate,7,219.0,0.0,1533.0,5.0,False
+ORD-10581,2024-10-31,North,Clothing,Sneakers,Consumer,5,89.0,0.1,400.5,3.0,False
+ORD-10588,2024-11-01,West,Electronics,Webcam,Consumer,9,59.0,0.0,531.0,,False
+ORD-10018,2024-11-02,South,Electronics,Headphones,Consumer,5,79.0,0.1,355.5,,False
+ORD-10458,2024-11-02,East,Electronics,Headphones,Consumer,5,79.0,0.05,375.25,3.9,False
+ORD-10512,2024-11-02,South,Books,Python Crash Course,Consumer,6,35.0,0.1,189.0,5.0,False
+ORD-10092,2024-11-03,West,Home,Bookshelf,Consumer,2,99.0,0.0,198.0,4.0,False
+ORD-10589,2024-11-03,South,Clothing,Jacket,Small Business,9,129.0,0.0,1161.0,4.0,False
+ORD-10360,2024-11-04,North,Electronics,Webcam,Consumer,6,59.0,0.05,336.3,4.6,False
+ORD-10476,2024-11-05,East,Clothing,Hoodie,Consumer,2,45.0,0.0,90.0,,True
+ORD-10296,2024-11-06,North,Clothing,Jacket,Consumer,3,129.0,0.2,309.6,5.0,False
+ORD-10559,2024-11-06,South,Home,Desk Lamp,Consumer,4,29.0,0.1,104.4,3.2,False
+ORD-10145,2024-11-07,South,Clothing,Hoodie,Consumer,5,45.0,0.0,225.0,3.5,False
+ORD-10124,2024-11-08,North,Clothing,Sneakers,Consumer,8,89.0,0.0,712.0,3.9,False
+ORD-10150,2024-11-08,East,Electronics,Webcam,Consumer,4,59.0,0.1,212.4,4.1,False
+ORD-10231,2024-11-08,East,Clothing,Hoodie,Consumer,4,45.0,0.0,180.0,4.3,False
+ORD-10005,2024-11-09,West,Home,Desk Lamp,Consumer,7,29.0,0.2,162.4,4.0,False
+ORD-10036,2024-11-09,East,Electronics,Webcam,Consumer,5,59.0,0.05,280.25,3.2,False
+ORD-10005,2024-11-09,West,Home,Desk Lamp,Consumer,7,29.0,0.2,162.4,4.0,False
+ORD-10426,2024-11-11,South,Electronics,Webcam,Consumer,6,59.0,0.0,354.0,4.4,False
+ORD-10491,2024-11-12,East,Home,Desk Lamp,Small Business,3,29.0,0.05,82.65,2.1,False
+ORD-10503,2024-11-12,East,Home,Bookshelf,Consumer,3,99.0,0.0,297.0,5.0,False
+ORD-10395,2024-11-15,West,Home,Bookshelf,Consumer,6,99.0,0.0,594.0,5.0,False
+ORD-10557,2024-11-15,South,Books,Data Science Handbook,Consumer,1,39.0,0.0,39.0,3.4,False
+ORD-10516,2024-11-17,East,Books,Data Science Handbook,Small Business,1,39.0,0.05,37.05,2.8,False
+ORD-10374,2024-11-19,East,Home,Desk Lamp,Small Business,5,29.0,0.0,145.0,3.8,True
+ORD-10034,2024-11-20,South,Electronics,Keyboard,Small Business,5,49.0,0.1,220.5,3.6,False
+ORD-10564,2024-11-20,East,Electronics,Webcam,Corporate,5,59.0,0.2,236.0,4.5,False
+ORD-10047,2024-11-21,East,Electronics,Monitor,Corporate,4,219.0,0.05,832.2,4.0,True
+ORD-10357,2024-11-21,East,Electronics,Monitor,Consumer,7,219.0,0.05,1456.35,4.4,False
+ORD-10361,2024-11-21,South,Books,Data Science Handbook,Consumer,5,39.0,0.0,195.0,3.2,False
+ORD-10388,2024-11-21,North,Clothing,Sneakers,Corporate,6,89.0,0.05,507.3,2.9,False
+ORD-10363,2024-11-22,North,Electronics,Webcam,Small Business,5,59.0,0.1,265.5,5.0,False
+ORD-10578,2024-11-22,South,Clothing,Jacket,Consumer,5,129.0,0.0,645.0,4.4,False
+ORD-10094,2024-11-23,South,Electronics,Headphones,Corporate,3,79.0,0.1,213.3,4.0,False
+ORD-10303,2024-11-23,West,Clothing,Hoodie,Consumer,8,45.0,0.2,288.0,2.8,False
+ORD-10178,2024-11-24,West,Clothing,Hoodie,Consumer,2,45.0,0.2,72.0,5.0,False
+ORD-10219,2024-11-25,West,Clothing,Sneakers,Consumer,7,89.0,0.0,623.0,4.2,False
+ORD-10591,2024-11-25,East,Books,Data Science Handbook,Consumer,3,39.0,0.0,117.0,3.6,False
+ORD-10066,2024-11-26,South,Clothing,Hoodie,Small Business,4,45.0,0.1,162.0,4.7,False
+ORD-10344,2024-11-26,North,Clothing,Sneakers,Consumer,6,89.0,0.0,534.0,4.4,False
+ORD-10201,2024-11-27,North,Books,Data Science Handbook,Consumer,4,39.0,0.0,156.0,,False
+ORD-10152,2024-11-30,North,Clothing,Hoodie,Consumer,6,45.0,0.0,270.0,,False
+ORD-10323,2024-11-30,South,Home,Office Chair,,2,189.0,0.0,378.0,2.2,False
+ORD-10528,2024-11-30,North,Books,Data Science Handbook,Small Business,5,39.0,0.05,185.25,2.9,False
+ORD-10060,2024-12-02,South,Books,Statistics 101,Corporate,5,29.0,0.0,145.0,4.4,False
+ORD-10529,2024-12-02,East,Electronics,Headphones,Consumer,2,79.0,0.0,158.0,3.6,False
+ORD-10263,2024-12-03,South,Clothing,Jacket,Consumer,4,129.0,0.0,516.0,3.3,False
+ORD-10451,2024-12-03,South,Electronics,Monitor,Consumer,12,219.0,0.0,2628.0,5.0,False
+ORD-10526,2024-12-03,East,Home,Office Chair,Consumer,5,189.0,0.1,850.5,5.0,False
+ORD-10576,2024-12-03,South,Home,Bookshelf,Small Business,7,99.0,0.0,693.0,4.1,False
+ORD-10585,2024-12-03,East,Home,Bookshelf,Consumer,5,99.0,0.0,495.0,3.9,False
+ORD-10023,2024-12-04,West,Home,Bookshelf,Small Business,5,99.0,0.0,495.0,4.2,True
+ORD-10420,2024-12-04,East,Home,Bookshelf,Small Business,5,99.0,0.2,396.0,3.8,False
+ORD-10437,2024-12-04,West,Electronics,Keyboard,Corporate,4,49.0,0.05,186.2,,False
+ORD-10498,2024-12-04,West,Clothing,Hoodie,Consumer,2,45.0,0.0,90.0,4.1,False
+ORD-10469,2024-12-06,North,Clothing,Jacket,Consumer,5,129.0,0.0,645.0,4.6,False
+ORD-10490,2024-12-06,North,Electronics,Keyboard,Consumer,7,49.0,0.0,343.0,4.0,False
+ORD-10347,2024-12-07,West,Home,Bookshelf,Consumer,3,99.0,0.0,297.0,4.6,False
+ORD-10381,2024-12-07,West,Electronics,Headphones,Corporate,4,79.0,0.05,300.2,4.7,False
+ORD-10408,2024-12-07,West,Home,Desk Lamp,Consumer,8,29.0,0.0,232.0,4.2,False
+ORD-10180,2024-12-08,South,Home,Office Chair,Consumer,7,189.0,0.1,1190.7,3.2,False
+ORD-10285,2024-12-08,South,Clothing,Sneakers,Consumer,8,89.0,0.05,676.4,3.6,True
+ORD-10318,2024-12-08,East,Electronics,Monitor,Consumer,6,219.0,0.0,1314.0,3.9,False
+ORD-10080,2024-12-09,East,Home,Office Chair,Consumer,5,189.0,0.0,945.0,4.0,False
+ORD-10382,2024-12-11,West,Electronics,Monitor,Consumer,1,219.0,0.0,219.0,5.0,False
+ORD-10570,2024-12-12,East,Clothing,Hoodie,Consumer,8,45.0,0.0,360.0,4.7,False
+ORD-10339,2024-12-13,South,Books,Python Crash Course,Consumer,4,35.0,0.0,140.0,4.7,False
+ORD-10292,2024-12-14,West,Electronics,Webcam,Consumer,3,59.0,0.1,159.3,3.9,False
+ORD-10447,2024-12-14,South,Home,Desk Lamp,Small Business,5,29.0,0.0,145.0,5.0,False
+ORD-10273,2024-12-15,North,Clothing,Sneakers,Consumer,3,89.0,0.0,267.0,3.2,False
+ORD-10194,2024-12-16,South,Clothing,Jacket,Corporate,2,129.0,0.0,258.0,4.1,False
+ORD-10450,2024-12-16,North,Electronics,Monitor,Consumer,7,219.0,0.0,1533.0,3.5,False
+ORD-10514,2024-12-16,South,Electronics,Headphones,Consumer,6,79.0,0.0,474.0,,False
+ORD-10199,2024-12-17,South,Home,Desk Lamp,Corporate,3,29.0,0.0,87.0,4.1,False
+ORD-10336,2024-12-17,East,Clothing,Sneakers,Corporate,3,89.0,0.0,267.0,4.4,False
+ORD-10502,2024-12-17,West,Books,Python Crash Course,Consumer,6,35.0,0.0,210.0,4.1,False
+ORD-10465,2024-12-18,North,Electronics,Headphones,Corporate,7,79.0,0.0,553.0,4.5,False
+ORD-10063,2024-12-19,East,Electronics,Keyboard,Consumer,3,49.0,0.2,117.6,3.5,False
+ORD-10207,2024-12-19,South,Clothing,Hoodie,Small Business,8,45.0,0.05,342.0,3.6,False
+ORD-10354,2024-12-19,West,Books,Statistics 101,Consumer,5,29.0,0.0,145.0,4.3,False
+ORD-10416,2024-12-19,East,Home,Office Chair,Consumer,1,189.0,0.2,151.2,2.6,False
+ORD-10045,2024-12-20,West,Clothing,Sneakers,Corporate,4,89.0,0.0,356.0,4.4,False
+ORD-10403,2024-12-20,North,Books,Python Crash Course,Consumer,6,35.0,0.0,210.0,3.6,False
+ORD-10324,2024-12-21,West,Books,Statistics 101,Consumer,7,29.0,0.1,182.7,3.8,False
+ORD-10440,2024-12-21,South,Electronics,Headphones,Consumer,6,79.0,0.0,474.0,4.3,False
+ORD-10011,2024-12-22,North,Home,Office Chair,Consumer,5,189.0,0.05,897.75,3.8,False
+ORD-10593,2024-12-23,West,Electronics,Headphones,Corporate,3,79.0,0.0,237.0,4.7,False
+ORD-10140,2024-12-24,South,Books,Data Science Handbook,Consumer,1,39.0,0.0,39.0,,False
+ORD-10554,2024-12-25,South,Electronics,Keyboard,Consumer,2,49.0,0.0,98.0,,False
+ORD-10264,2024-12-27,North,Clothing,Sneakers,Small Business,8,89.0,0.2,569.6,4.9,False
+ORD-10346,2024-12-27,North,Electronics,Headphones,Corporate,3,79.0,0.0,237.0,3.9,False
+ORD-10144,2024-12-28,West,Electronics,Keyboard,Consumer,4,49.0,0.1,176.4,4.9,False
+ORD-10355,2024-12-28,West,Electronics,Keyboard,Corporate,9,49.0,0.1,396.9,,False
+ORD-10160,2024-12-29,East,Home,Bookshelf,Corporate,4,99.0,0.05,376.2,4.1,False
+ORD-10510,2024-12-29,North,Electronics,Keyboard,Consumer,12,49.0,0.0,588.0,4.1,False
+ORD-10400,2024-12-30,West,Electronics,Keyboard,Consumer,2,49.0,0.0,98.0,4.4,False

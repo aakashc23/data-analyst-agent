@@ -9,8 +9,10 @@ Endpoints:
   GET  /                — browser chat UI
   POST /chat            — single-turn query, returns agent response (+ charts)
   POST /datasets        — upload a CSV/Excel/JSON/Parquet file, returns an instant profile
+  POST /datasets/sample — load the bundled demo dataset (no upload needed)
   GET  /datasets/{id}   — profile of an uploaded dataset
-  GET  /sessions/{id}/report — Markdown report of a session
+  GET  /sessions/{id}/history — questions, answers and charts of a session (JSON)
+  GET  /sessions/{id}/report  — Markdown report of a session
   GET  /charts/{file}   — chart images created by the agent
   GET  /health          — liveness + LLM status
   GET  /memory/search   — semantic search over long-term ChromaDB memory
@@ -57,6 +59,7 @@ _agent: DataAnalystAgent | None = None
 # The agent holds one conversation at a time, so requests take turns.
 _agent_lock = asyncio.Lock()
 _STATIC_DIR = Path(__file__).parent / "static"
+_SAMPLE_DATASET = Path(__file__).parent / "sample_data" / "retail_sales.csv"
 
 
 def require_access_key(x_access_key: str | None = Header(default=None)) -> None:
@@ -94,6 +97,7 @@ cfg.CHARTS_DIR.mkdir(parents=True, exist_ok=True)
 # Chart names are random UUIDs, so they are served without the access key
 # (this lets <img> tags load them directly).
 app.mount("/charts", StaticFiles(directory=str(cfg.CHARTS_DIR)), name="charts")
+app.mount("/static", StaticFiles(directory=str(_STATIC_DIR)), name="static")
 
 
 # ── Request / Response schemas ────────────────────────────────────────────────
@@ -124,6 +128,14 @@ class DatasetResponse(BaseModel):
     dataset_id: str
     name: str
     profile: dict[str, Any]
+
+
+class HistoryEntry(BaseModel):
+    time: str
+    question: str
+    answer: str
+    charts: list[str]
+    dataset: str | None = None
 
 
 # ── Uploaded datasets ─────────────────────────────────────────────────────────
@@ -274,10 +286,28 @@ async def upload_dataset(file: UploadFile = File(...)) -> DatasetResponse:
         shutil.rmtree(folder, ignore_errors=True)
         raise
 
+    return _register_dataset(dataset_id, name, path, profile)
+
+
+def _register_dataset(dataset_id: str, name: str, path: Path, profile: dict[str, Any]) -> DatasetResponse:
     meta = {"dataset_id": dataset_id, "name": name, "path": str(path), "profile": profile}
-    (folder / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
-    log.info(f"Dataset uploaded: {name} ({profile['rows']}×{profile['columns']}) → {dataset_id}")
+    (_dataset_dir(dataset_id) / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
+    log.info(f"Dataset ready: {name} ({profile['rows']}×{profile['columns']}) → {dataset_id}")
     return DatasetResponse(dataset_id=dataset_id, name=name, profile=profile)
+
+
+@app.post("/datasets/sample", response_model=DatasetResponse, dependencies=[Depends(require_access_key)])
+async def load_sample_dataset() -> DatasetResponse:
+    """Load the bundled demo dataset (600 retail orders) so the app can be tried without a file."""
+    if not _SAMPLE_DATASET.exists():
+        raise HTTPException(status_code=404, detail="The sample dataset is not installed")
+    dataset_id = uuid.uuid4().hex[:12]
+    folder = _dataset_dir(dataset_id)
+    folder.mkdir(parents=True, exist_ok=True)
+    path = (folder / _SAMPLE_DATASET.name).resolve()
+    shutil.copyfile(_SAMPLE_DATASET, path)
+    profile = await asyncio.to_thread(profiler.profile_file, path)
+    return _register_dataset(dataset_id, _SAMPLE_DATASET.name, path, profile)
 
 
 @app.get("/datasets/{dataset_id}", response_model=DatasetResponse, dependencies=[Depends(require_access_key)])
@@ -285,6 +315,27 @@ async def get_dataset(dataset_id: str) -> DatasetResponse:
     """Profile of a previously uploaded dataset."""
     meta = _load_dataset_meta(dataset_id)
     return DatasetResponse(dataset_id=dataset_id, name=meta["name"], profile=meta["profile"])
+
+
+@app.get(
+    "/sessions/{session_id}/history",
+    response_model=list[HistoryEntry],
+    dependencies=[Depends(require_access_key)],
+)
+async def session_history(session_id: str) -> list[HistoryEntry]:
+    """Every question, answer and chart in a session, so the UI can restore it after a reload."""
+    if not report.is_valid_session_id(session_id):
+        raise HTTPException(status_code=400, detail="Invalid session id")
+    return [
+        HistoryEntry(
+            time=e.get("time", ""),
+            question=e.get("question", ""),
+            answer=e.get("answer", ""),
+            charts=[f"/charts/{c}" for c in e.get("charts", [])],
+            dataset=e.get("dataset"),
+        )
+        for e in report.load_entries(session_id)
+    ]
 
 
 @app.get(

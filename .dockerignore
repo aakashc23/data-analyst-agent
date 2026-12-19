@@ -1,0 +1,15 @@
+.git
+.github
+.venv
+venv
+env
+__pycache__
+*.py[cod]
+.pytest_cache
+.env
+docs/screenshots
+data/sessions
+data/chroma_store
+data/uploads
+data/charts
+data/metrics.json

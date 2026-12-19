@@ -160,27 +160,44 @@ def _warnings(df: pd.DataFrame, columns: list[dict], correlations: list[dict]) -
     return out
 
 
+# Column names that usually hold the outcome a business cares about,
+# in priority order.
+_METRIC_HINTS = (
+    "revenue", "sales", "profit", "amount", "total", "income", "salary",
+    "price", "cost", "spend", "value", "score", "quantity", "units", "count",
+)
+
+
+def _pick_metric(numeric: list[str]) -> str:
+    lowered = {n: n.lower() for n in numeric}
+    for hint in _METRIC_HINTS:
+        for name, low in lowered.items():
+            if hint in low:
+                return name
+    return numeric[-1]  # the last numeric column is often the outcome
+
+
 def _suggested_questions(columns: list[dict], correlations: list[dict]) -> list[str]:
     numeric = [c["name"] for c in columns if c["kind"] == "numeric" and c["unique"] > 1]
-    categorical = [
-        c["name"] for c in columns
-        if c["kind"] in {"categorical", "boolean"} and 1 < c["unique"] <= 30
-    ]
+    groups = [c["name"] for c in columns if c["kind"] == "categorical" and 1 < c["unique"] <= 30]
+    flags = [c["name"] for c in columns if c["kind"] == "boolean" and c["unique"] == 2]
     dates = [c["name"] for c in columns if c["kind"] == "datetime"]
+    metric = _pick_metric(numeric) if numeric else None
 
     qs: list[str] = []
-    # The last numeric column is usually the outcome (revenue, price, score…)
-    if numeric and categorical:
-        qs.append(f"Compare the average {numeric[-1]} across {categorical[0]} and plot it as a bar chart.")
-    if dates and numeric:
-        qs.append(f"Show how {numeric[-1]} changes over {dates[0]} as a line chart.")
+    if metric and groups:
+        qs.append(f"Compare the total {metric} across {groups[0]} and plot it as a bar chart.")
+    if metric and dates:
+        qs.append(f"Show how {metric} changes month by month over {dates[0]} as a line chart.")
+    if flags and groups:
+        qs.append(f"What share of rows have {flags[0]} = True, and how does it differ by {groups[-1]}?")
     strong = [p for p in correlations if abs(p["r"]) >= _STRONG_CORRELATION]
     if strong:
         qs.append(f"Plot {strong[0]['a']} against {strong[0]['b']} and explain their relationship.")
-    if numeric:
-        qs.append(f"Plot the distribution of {numeric[-1]} and point out any outliers.")
-    if categorical:
-        qs.append(f"Which {categorical[-1]} values are most common?")
+    if metric:
+        qs.append(f"Plot the distribution of {metric} and point out any outliers.")
+    if len(groups) >= 2:
+        qs.append(f"Which {groups[-1]} values are most common?")
     qs.append("Summarise the three most important insights in this dataset.")
     return qs[:4]
 
